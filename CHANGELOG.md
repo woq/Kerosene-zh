@@ -5,6 +5,17 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## 0.10.1-alpha (2026-12-09) — Kerosene-zh fork
+
+Community fork ([woq/Kerosene-zh](https://github.com/woq/Kerosene-zh)) of upstream 0.10.0-alpha. Install zips are built
+on GitHub Actions (ViceHook from `ACDevkit/vicehook` `larp-support`, then `release.bat`).
+
+Added
+- **Frequently Used (常用):** first page on the main menu; the ten most-used single actions and toggles, saved in
+  `Kerosene\frequent.txt`. Multi-step rows (text box, another page, or a value such as Set Cash) are left out.
+- **Remember Mod Toggles (记忆功能开关):** Menu Settings (on by default). Player, Weapons and Vehicle Spawner switches
+  restore from `settings.ini` on the next start.
+
 ## 0.10.0-alpha (2026-12-08)
 
 **Addons: other plugins can now add their own pages to Kerosene's menu.** Copy an addon's `.asi` next to `Kerosene.asi`

@@ -1,4 +1,4 @@
-# Kerosene-zh (fork) · based on Kerosene v0.10.0-alpha
+# Kerosene-zh (fork) · v0.10.1-alpha
 
 <img width="2560" height="1369" alt="darner v2026 12 02 03-test_5KqHjylS3Q" src="https://github.com/user-attachments/assets/b0f86cd1-7500-45b1-8f2f-5f3111240581" />
 
@@ -9,7 +9,7 @@ A community fork of **[ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene)*
 A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under **VIctory**, **foxhound**,
 **darner**, **larp** (listed as CNF, including forks of it such as GIMZZY's build and **larp-amd**) or **Ocean Drive**, built on the **ViceHook** SDK. Offline only.
 
-**[Download / CI artifacts](https://github.com/woq/Kerosene-zh/actions)** · [Upstream releases](https://github.com/ACDevkit/Kerosene/releases/latest) · [kerosene.gg](https://kerosene.gg)
+**[Download the latest release](https://github.com/woq/Kerosene-zh/releases/latest)** · [CI builds](https://github.com/woq/Kerosene-zh/actions) · [Upstream](https://github.com/ACDevkit/Kerosene/releases/latest) · [kerosene.gg](https://kerosene.gg)
 
 **Upstream community:** [Discord](https://discord.gg/sDN7XhsYy7) · [Fluxer](https://fluxer.gg/FzUNNmdM) · [YouTube](https://www.youtube.com/@GetKerosene) · [X](https://x.com/KEROSENEGG)
 
@@ -17,7 +17,9 @@ A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under *
 
 - **常用 / Frequently Used** as the first main-menu page: remembers your ten most-used single actions and toggles (no multi-step rows such as Set Cash), saved in `Kerosene\frequent.txt`
 - **记忆功能开关 / Remember Mod Toggles** (Menu Settings): Player, Weapons and spawn switches restore on the next start when enabled
-- GitHub Actions builds `Kerosene.asi` on every push (`.github/workflows/build.yml`) — no local Visual Studio required to get a binary
+- GitHub Actions builds the full install zips on every push (`.github/workflows/build.yml`: ViceHook `larp-support` +
+  `release.bat` → `Kerosene-*-victory-darner.zip` and `Kerosene-*-larp.zip`). Tags `v*` (or workflow_dispatch with
+  publish) create a GitHub Release — no local Visual Studio required
 
 **New in 0.10.0: Addons.** Other plugins can now add their own pages to Kerosene's menu. Drop an addon's `.asi` next
 to `Kerosene.asi` and its pages show under **Addons** on the main menu; making your own takes one C header and two
@@ -39,7 +41,7 @@ copies Kerosene in, moves any second copy of Kerosene or ViceHook out so nothing
 replaces in a `Kerosene-backup` folder. Use it again to update. It's a plain batch file (open it in Notepad to read it):
 no admin rights, no internet. Or install by hand:
 
-1. Download `Kerosene-<version>-victory-darner.zip` from [Releases](https://github.com/ACDevkit/Kerosene/releases/latest)
+1. Download `Kerosene-<version>-victory-darner.zip` from [Releases](https://github.com/woq/Kerosene-zh/releases/latest)
    (under larp / CNF, GIMZZY's build or larp-amd: `Kerosene-<version>-larp.zip`, see below).
 2. Open your emulator's mods folder (paste the path into Explorer's address bar):
    - VIctory, foxhound or Ocean Drive: `%LOCALAPPDATA%\victory\mods` (Ocean Drive loads mods from there, not from its own folder)
@@ -211,12 +213,13 @@ marked **N/A**, and say what to use instead. The full list, with the reasons, is
 2. Double-click `build.bat`. It finds the compiler, builds against the ViceHook SDK in `sdk\vicehook`, and writes
    `build\Kerosene.asi`.
 
-GitHub Actions builds the same `Kerosene.asi` on every push and pull request (`.github\workflows\build.yml`,
-Windows + MSVC) and attaches it to the run as an artifact; it also runs `tools\validate_locales.py`.
+GitHub Actions (`.github\workflows\build.yml`, Windows + MSVC) validates locales, builds ViceHook from
+`ACDevkit/vicehook` `larp-support`, runs `release.bat`, and uploads both install zips as artifacts. Pushing a `v*`
+tag (or running the workflow with **publish_release**) creates a GitHub Release with those zips.
 
-`release.bat` does the same, then makes the two install zips in `dist\` (`Kerosene-<version>-victory-darner.zip`, and
-`Kerosene-<version>-larp.zip` laid out for larp; it prints their SHA-256, which GitHub also lists beside each file) (it expects the `ViceHook.dll` to ship at
-`build\ViceHook.dll`, or `VICEHOOK_DLL`, and ViceHook's larp loader at `build\xinput1_4.dll`, or `VICEHOOK_LOADER`). To build against another ViceHook SDK, set `VICEHOOK_SDK` to the folder
+Locally, `release.bat` builds `Kerosene.asi` and makes `dist\Kerosene-<version>-victory-darner.zip` and
+`dist\Kerosene-<version>-larp.zip` (SHA-256 printed). It expects `build\ViceHook.dll` and `build\xinput1_4.dll`
+(or `VICEHOOK_DLL` / `VICEHOOK_LOADER`). To build against another ViceHook SDK, set `VICEHOOK_SDK` to the folder
 with `inc\natives.h`. The version lives in `src\version.h`: bump it and add a `CHANGELOG.md` entry for every build
 you hand out.
 

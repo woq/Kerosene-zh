@@ -1,21 +1,25 @@
-name: Build Kerosene.asi
+name: Build and release
 
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Create a GitHub Release from this run (uses version.h)"
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Check out source
+      - name: Check out Kerosene-zh
         uses: actions/checkout@v4
 
-      # build.bat finds cl.exe through vswhere too, but this makes the x64 toolchain explicit.
       - name: Set up MSVC x64
         uses: ilammy/msvc-dev-cmd@v1
         with:
@@ -24,13 +28,108 @@ jobs:
       - name: Validate locale files
         run: python tools/validate_locales.py
 
-      - name: Compile Kerosene.asi
-        shell: cmd
-        run: build.bat
+      # Same ViceHook the upstream zips ship: ACDevkit/vicehook larp-support (MIT).
+      - name: Check out ViceHook (larp-support)
+        uses: actions/checkout@v4
+        with:
+          repository: ACDevkit/vicehook
+          ref: larp-support
+          path: vicehook-src
 
-      - name: Upload the plugin
+      - name: Build ViceHook.dll and larp loader
+        working-directory: vicehook-src
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+          cmake --build build --config Release --target ViceHook ViceHookLoader
+          if (!(Test-Path build/Release/ViceHook.dll)) { throw "ViceHook.dll missing" }
+          if (!(Test-Path build/Release/xinput1_4.dll)) { throw "xinput1_4.dll missing" }
+
+      - name: Stage ViceHook for release.bat
+        shell: cmd
+        run: |
+          if not exist build mkdir build
+          copy /y vicehook-src\build\Release\ViceHook.dll build\ViceHook.dll
+          copy /y vicehook-src\build\Release\xinput1_4.dll build\xinput1_4.dll
+
+      - name: Build install zips (release.bat)
+        shell: cmd
+        env:
+          CI: "1"
+        run: release.bat
+
+      - name: Upload Kerosene.asi
         uses: actions/upload-artifact@v4
         with:
           name: Kerosene.asi
           path: build/Kerosene.asi
           if-no-files-found: error
+
+      - name: Upload install packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kerosene-install-zips
+          path: |
+            dist/Kerosene-*-victory-darner.zip
+            dist/Kerosene-*-larp.zip
+          if-no-files-found: error
+
+      - name: Read version
+        id: ver
+        shell: bash
+        run: |
+          ver=$(grep -oP 'KEROSENE_VERSION_STRING\s+"\K[^"]+' src/version.h)
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "tag=v$ver" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        if: >-
+          startsWith(github.ref, 'refs/tags/v') ||
+          (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER="${{ steps.ver.outputs.version }}"
+          TAG="${{ steps.ver.outputs.tag }}"
+          VD="dist/Kerosene-${VER}-victory-darner.zip"
+          LP="dist/Kerosene-${VER}-larp.zip"
+          test -f "$VD" && test -f "$LP"
+
+          NOTES=$(mktemp)
+          {
+            echo "## Kerosene-zh ${VER}"
+            echo
+            echo "Community fork of [ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene): Simplified Chinese, **Frequently Used**, **Remember Mod Toggles**."
+            echo
+            echo "**Downloads**"
+            echo "- \`Kerosene-${VER}-victory-darner.zip\` — VIctory, foxhound, Ocean Drive, darner"
+            echo "- \`Kerosene-${VER}-larp.zip\` — larp (CNF), GIMZZY's build, larp-amd"
+            echo
+            echo "Extract and run **\`install.bat\`**. Ships \`ViceHook.dll\` built from [ACDevkit/vicehook \`larp-support\`](https://github.com/ACDevkit/vicehook/tree/larp-support) (MIT)."
+            echo
+            echo "### This fork"
+            echo "- **常用 / Frequently Used** first on the main menu (ten single-step commands)"
+            echo "- **记忆功能开关 / Remember Mod Toggles** in Menu Settings"
+            echo
+            echo "Upstream site: [kerosene.gg](https://kerosene.gg). Full notes: [CHANGELOG.md](https://github.com/woq/Kerosene-zh/blob/main/CHANGELOG.md)."
+          } > "$NOTES"
+
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$VD" "$LP" --repo "${{ github.repository }}" --clobber
+            gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file "$NOTES" --title "Kerosene-zh ${VER}"
+          else
+            # workflow_dispatch without a tag: create the tag+release from this commit
+            if [[ "${{ github.ref }}" != refs/tags/* ]]; then
+              gh release create "$TAG" "$VD" "$LP" \
+                --repo "${{ github.repository }}" \
+                --title "Kerosene-zh ${VER}" \
+                --notes-file "$NOTES" \
+                --target "${{ github.sha }}"
+            else
+              gh release create "$TAG" "$VD" "$LP" \
+                --repo "${{ github.repository }}" \
+                --title "Kerosene-zh ${VER}" \
+                --notes-file "$NOTES"
+            fi
+          fi

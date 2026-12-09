@@ -14,7 +14,7 @@ rem put the files you ship at build\ViceHook.dll and build\xinput1_4.dll, or set
 rem VICEHOOK_LOADER to their paths.
 setlocal EnableExtensions
 cd /d "%~dp0"
-echo %CMDCMDLINE% | findstr /I /C:"/c " >nul && set "PAUSE_AT_END=1"
+echo %CMDCMDLINE% | findstr /I /C:"/c " >nul && if not defined CI set "PAUSE_AT_END=1"
 
 rem ---- Version, from src\version.h -------------------------------------------------------------
 set "VER="
