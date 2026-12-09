@@ -5,6 +5,12 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## 0.10.2-alpha (2026-12-09) — Kerosene-zh
+
+Changed
+- **Default language is Simplified Chinese** (`language=zh-CN`). Fresh installs and a missing setting open in 简体中文;
+  Menu Settings > Language still switches to English (US).
+
 ## 0.10.1-alpha (2026-12-09) — Kerosene-zh fork
 
 Community fork ([woq/Kerosene-zh](https://github.com/woq/Kerosene-zh)) of upstream 0.10.0-alpha. Install zips are built

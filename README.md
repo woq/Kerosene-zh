@@ -1,4 +1,4 @@
-# Kerosene-zh (fork) · v0.10.1-alpha
+# Kerosene-zh (fork) · v0.10.2-alpha
 
 <img width="2560" height="1369" alt="darner v2026 12 02 03-test_5KqHjylS3Q" src="https://github.com/user-attachments/assets/b0f86cd1-7500-45b1-8f2f-5f3111240581" />
 
@@ -115,9 +115,10 @@ Every feature, with its status, is in [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Translation
 
-Kerosene ships in English (US) and **Simplified Chinese** (简体中文), translated by [xuanwoa](https://github.com/xuanwoa) (0.10.0, [pull request #15](https://github.com/ACDevkit/Kerosene/pull/15)).
-English is the default. To switch, open **Menu Settings > Language**, pick 简体中文 and restart the game (it's saved
-as `language=zh-CN` in `Kerosene\settings.ini`). Menus, descriptions, notifications, ESP and overlay labels and the
+Kerosene-zh ships in **Simplified Chinese** (简体中文) by default, plus English (US), translated by
+[xuanwoa](https://github.com/xuanwoa) (0.10.0, [pull request #15](https://github.com/ACDevkit/Kerosene/pull/15)).
+To switch, open **Menu Settings > Language**, pick English (US) and restart the game (saved as `language=en-US` or
+`language=zh-CN` in `Kerosene\settings.ini`). Menus, descriptions, notifications, ESP and overlay labels and the
 names of vehicles, peds, weapons, places, animations and wardrobe items are translated; anything that isn't yet
 shows in English.
 

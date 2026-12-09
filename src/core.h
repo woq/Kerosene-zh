@@ -241,7 +241,7 @@ struct Settings {
     bool showHints = true;      // footer key hints
     bool pricedown = true;      // page titles in Pricedown (Kerosene\pricedown letter images)
     bool rememberMods = true;   // restore Player / Weapons / spawn toggles from settings.ini on start
-    std::string language = "en-US";  // locale file selected for the next plugin reload
+    std::string language = "zh-CN";  // Kerosene-zh default; locale file for the next plugin reload
     int keys[5] = {0, 0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
 };
 extern Settings settings;

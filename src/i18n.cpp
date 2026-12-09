@@ -19,7 +19,7 @@
 
 namespace i18n {
 namespace {
-std::string g_language = "en-US";
+std::string g_language = "zh-CN";  // Kerosene-zh default
 std::map<std::string, std::string> g_active;  // the selected language's entries; empty for English
 
 uint64_t fnv1a(std::string_view s) {
@@ -131,12 +131,12 @@ bool setLanguage(const std::string& requested) {
 bool load() {
     util::Ini settings;
     settings.load(util::dataDir() + L"settings.ini");
-    return setLanguage(settings.get("language", "en-US"));
+    return setLanguage(settings.get("language", "zh-CN"));
 }
 
 const std::string& language() { return g_language; }
 
-std::vector<std::string> languages() { return {"English (US)", "简体中文"}; }
+std::vector<std::string> languages() { return {"简体中文", "English (US)"}; }
 
 std::string tr(std::string_view source) {
     if (source.empty()) return {};
