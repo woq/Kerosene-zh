@@ -28,28 +28,31 @@ jobs:
       - name: Validate locale files
         run: python tools/validate_locales.py
 
-      # Same ViceHook the upstream zips ship: ACDevkit/vicehook larp-support (MIT).
-      - name: Check out ViceHook (larp-support)
-        uses: actions/checkout@v4
-        with:
-          repository: ACDevkit/vicehook
-          ref: larp-support
-          path: vicehook-src
-
-      - name: Build ViceHook.dll and larp loader
-        working-directory: vicehook-src
+      # Ship the same ViceHook the upstream 0.10.0 install zips use (larp-support / MIT).
+      # Building ViceHook here is brittle on runner VS version churn; take the tested binaries.
+      - name: Fetch ViceHook from upstream Kerosene release
+        shell: bash
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64
-          cmake --build build --config Release --target ViceHook ViceHookLoader
-          if (!(Test-Path build/Release/ViceHook.dll)) { throw "ViceHook.dll missing" }
-          if (!(Test-Path build/Release/xinput1_4.dll)) { throw "xinput1_4.dll missing" }
-
-      - name: Stage ViceHook for release.bat
-        shell: cmd
-        run: |
-          if not exist build mkdir build
-          copy /y vicehook-src\build\Release\ViceHook.dll build\ViceHook.dll
-          copy /y vicehook-src\build\Release\xinput1_4.dll build\xinput1_4.dll
+          set -euo pipefail
+          mkdir -p build upstream-vh
+          curl -fsSL -o upstream-vh/larp.zip \
+            "https://github.com/ACDevkit/Kerosene/releases/download/v0.10.0-alpha/Kerosene-0.10.0-alpha-larp.zip"
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          z = zipfile.ZipFile("upstream-vh/larp.zip")
+          want = {
+              "mods/ViceHook.dll": Path("build/ViceHook.dll"),
+              "bin/xinput1_4.dll": Path("build/xinput1_4.dll"),
+          }
+          names = set(z.namelist())
+          for src, dst in want.items():
+              if src not in names:
+                  raise SystemExit(f"missing {src} in upstream zip")
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              dst.write_bytes(z.read(src))
+              print(f"extracted {src} -> {dst} ({dst.stat().st_size} bytes)")
+          PY
 
       - name: Build install zips (release.bat)
         shell: cmd
@@ -106,7 +109,7 @@ jobs:
             echo "- \`Kerosene-${VER}-victory-darner.zip\` — VIctory, foxhound, Ocean Drive, darner"
             echo "- \`Kerosene-${VER}-larp.zip\` — larp (CNF), GIMZZY's build, larp-amd"
             echo
-            echo "Extract and run **\`install.bat\`**. Ships \`ViceHook.dll\` built from [ACDevkit/vicehook \`larp-support\`](https://github.com/ACDevkit/vicehook/tree/larp-support) (MIT)."
+            echo "Extract and run **\`install.bat\`**. Includes \`ViceHook.dll\` / larp loader from upstream [Kerosene 0.10.0-alpha](https://github.com/ACDevkit/Kerosene/releases/tag/v0.10.0-alpha) (ViceHook MIT, \`larp-support\`)."
             echo
             echo "### This fork"
             echo "- **常用 / Frequently Used** first on the main menu (ten single-step commands)"
@@ -119,7 +122,6 @@ jobs:
             gh release upload "$TAG" "$VD" "$LP" --repo "${{ github.repository }}" --clobber
             gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file "$NOTES" --title "Kerosene-zh ${VER}"
           else
-            # workflow_dispatch without a tag: create the tag+release from this commit
             if [[ "${{ github.ref }}" != refs/tags/* ]]; then
               gh release create "$TAG" "$VD" "$LP" \
                 --repo "${{ github.repository }}" \

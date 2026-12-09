@@ -17,9 +17,9 @@ A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under *
 
 - **常用 / Frequently Used** as the first main-menu page: remembers your ten most-used single actions and toggles (no multi-step rows such as Set Cash), saved in `Kerosene\frequent.txt`
 - **记忆功能开关 / Remember Mod Toggles** (Menu Settings): Player, Weapons and spawn switches restore on the next start when enabled
-- GitHub Actions builds the full install zips on every push (`.github/workflows/build.yml`: ViceHook `larp-support` +
-  `release.bat` → `Kerosene-*-victory-darner.zip` and `Kerosene-*-larp.zip`). Tags `v*` (or workflow_dispatch with
-  publish) create a GitHub Release — no local Visual Studio required
+- GitHub Actions builds the full install zips on every push (`.github/workflows/build.yml`: upstream ViceHook from
+  Kerosene 0.10.0 + `release.bat` → both emulator packages). Tags `v*` (or workflow_dispatch with publish) create a
+  GitHub Release — no local Visual Studio required
 
 **New in 0.10.0: Addons.** Other plugins can now add their own pages to Kerosene's menu. Drop an addon's `.asi` next
 to `Kerosene.asi` and its pages show under **Addons** on the main menu; making your own takes one C header and two
@@ -213,9 +213,9 @@ marked **N/A**, and say what to use instead. The full list, with the reasons, is
 2. Double-click `build.bat`. It finds the compiler, builds against the ViceHook SDK in `sdk\vicehook`, and writes
    `build\Kerosene.asi`.
 
-GitHub Actions (`.github\workflows\build.yml`, Windows + MSVC) validates locales, builds ViceHook from
-`ACDevkit/vicehook` `larp-support`, runs `release.bat`, and uploads both install zips as artifacts. Pushing a `v*`
-tag (or running the workflow with **publish_release**) creates a GitHub Release with those zips.
+GitHub Actions (`.github\workflows\build.yml`, Windows + MSVC) validates locales, pulls the tested ViceHook /
+larp loader from upstream Kerosene 0.10.0-alpha, runs `release.bat`, and uploads both install zips as artifacts.
+Pushing a `v*` tag (or running the workflow with **publish_release**) creates a GitHub Release with those zips.
 
 Locally, `release.bat` builds `Kerosene.asi` and makes `dist\Kerosene-<version>-victory-darner.zip` and
 `dist\Kerosene-<version>-larp.zip` (SHA-256 printed). It expects `build\ViceHook.dll` and `build\xinput1_4.dll`

@@ -8,7 +8,7 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
 ## 0.10.1-alpha (2026-12-09) — Kerosene-zh fork
 
 Community fork ([woq/Kerosene-zh](https://github.com/woq/Kerosene-zh)) of upstream 0.10.0-alpha. Install zips are built
-on GitHub Actions (ViceHook from `ACDevkit/vicehook` `larp-support`, then `release.bat`).
+on GitHub Actions (`release.bat` with ViceHook taken from the upstream 0.10.0-alpha packages).
 
 Added
 - **Frequently Used (常用):** first page on the main menu; the ten most-used single actions and toggles, saved in
