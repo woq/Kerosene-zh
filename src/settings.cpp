@@ -64,6 +64,7 @@ void load() {
     s.pricedown = ini.geti("pricedown_headings", s.pricedown) != 0;
     s.textNudge = std::max(-0.3f, std::min(0.3f, ini.getf("text_nudge", s.textNudge)));
     s.experimental = ini.geti("experimental", s.experimental) != 0;
+    s.rememberMods = ini.geti("remember_mods", s.rememberMods) != 0;
     for (int i = 0; i < int(ui::Hotkey::Count); ++i) {
         const ui::Hotkey h = ui::Hotkey(i);
         const std::string v = util::lower(util::trim(ini.get(ui::hotkeyIniKey(h), "auto")));
@@ -105,6 +106,7 @@ void save() {
     ini.set("language", s.language.empty() ? "en-US" : s.language);
     ini.setf("text_nudge", s.textNudge);
     ini.seti("experimental", s.experimental);
+    ini.seti("remember_mods", s.rememberMods);
     for (int i = 0; i < int(ui::Hotkey::Count); ++i)
         ini.set(ui::hotkeyIniKey(ui::Hotkey(i)), s.keys[i] ? ui::keyName(s.keys[i]) : std::string("auto"));
     addons::writeSettings(ini);
@@ -145,6 +147,16 @@ int buildMenu() {
             util::notify("Language saved: %s. Reload Kerosene to apply it.", ui::settings.language.c_str());
         })
         .real("Text Vertical Nudge", &s.textNudge, -0.30f, 0.30f, 0.02f, "%+.2f", "Raise or lower text inside its rows if it sits off-centre on your setup.", persist)
+        .toggle("Remember Mod Toggles", &s.rememberMods,
+                "When on, Player and Weapons switches (God Mode, Never Wanted, Infinite Ammo...) come back the next time you start. Off: they always start off.",
+                [] {
+                    save();
+                    if (ui::settings.rememberMods) {
+                        player::savePrefs();
+                        weapons::savePrefs();
+                        vehicles::savePrefs();
+                    }
+                })
         .toggle("Experimental Options", &s.experimental,
                 "EXP options are built on natives whose GTA VI arguments aren't confirmed in game yet. Off: they're locked.", persist)
         .toggle("Clean Recording Mode", &s.cleanMode,
@@ -167,6 +179,7 @@ int buildMenu() {
             world::reset();
             visuals::reset();
             npc::reset();
+            if (ui::settings.rememberMods) player::savePrefs();  // keep them off next launch
             util::notify("All Kerosene effects off");
             addons::event(KEROSENE_EVENT_EFFECTS_OFF);
         })
@@ -174,6 +187,7 @@ int buildMenu() {
             ui::Settings keep = ui::settings;
             ui::settings = ui::Settings{};
             ui::settings.experimental = keep.experimental;
+            ui::settings.rememberMods = keep.rememberMods;
             for (int i = 0; i < int(ui::Hotkey::Count); ++i) ui::settings.keys[i] = keep.keys[i];  // Hotkeys has its own reset
             save();
             util::notify("Menu UI reset");

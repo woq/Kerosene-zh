@@ -349,6 +349,7 @@ int create(const char* title, const char* image) {
     return int(g_menus.size() - 1);
 }
 Menu& get(int id) { return g_menus[size_t(id)]; }
+int menuCount() { return int(g_menus.size()); }
 static void refreshThemeLists(const std::vector<std::string>& names) {
     for (Menu& m : g_menus)
         for (Item& it : m.items)
@@ -360,6 +361,7 @@ static Item& addItem(Menu& m, Type t, std::string label, std::string desc) {
     m.items.emplace_back();
     Item& it = m.items.back();
     it.type = t;
+    it.key = label;  // remember the English source before translating: frequent.txt uses it as a stable id
     it.label = i18n::tr(label);
     it.desc = i18n::tr(desc);
     return it;
@@ -808,7 +810,10 @@ void textInputFrame() {
 }
 }  // namespace
 
+namespace { bool g_usedDialog = false; }  // an action opened a text box: not a single command
+
 void textInput(const std::string& prompt, const std::string& initial, std::function<void(const std::string&)> done) {
+    g_usedDialog = true;
     g_text.active = true;
     g_text.prompt = i18n::tr(prompt);
     g_text.value = initial;
@@ -1133,12 +1138,20 @@ void adjust(Item& it, int dir) {
     default: break;
     }
     if (changed && it.fn) it.fn();
+    if (changed && it.type == Type::Toggle) frequent::note(currentMenu(), it, false);
 }
 
 void activate(Item& it) {
     switch (it.type) {
     case Type::Action:
-        if (gateExperimental(it) && it.fn) it.fn();
+        if (gateExperimental(it) && it.fn) {
+            const int menu = currentMenu();
+            const size_t depth = g_nav.size();
+            g_usedDialog = false;
+            it.fn();
+            // Text entry and page changes are multi-step flows, not single commands worth remembering.
+            frequent::note(menu, it, g_usedDialog || g_nav.size() != depth);
+        }
         break;
     case Type::Toggle: adjust(it, +1); break;
     case Type::Link:
@@ -1151,6 +1164,16 @@ void activate(Item& it) {
         break;
     default: break;
     }
+}
+
+bool runCommandImpl(int menu, const std::string& key) {
+    if (menu < 0 || menu >= int(g_menus.size())) return false;
+    for (Item& it : get(menu).items)
+        if (it.key == key && (it.type == Type::Action || it.type == Type::Toggle)) {
+            activate(it);  // same path as selecting the row: keeps the experimental gate and usage count
+            return true;
+        }
+    return false;
 }
 
 void navigate() {
@@ -1557,6 +1580,8 @@ void drawMenu() {
     g_alpha = 1.f;
 }
 }  // namespace
+
+bool runCommand(int menu, const std::string& key) { return runCommandImpl(menu, key); }
 
 // ---------------------------------------------------------------------------------------------
 //  Frame

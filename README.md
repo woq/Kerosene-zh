@@ -1,15 +1,23 @@
-# Kerosene v0.10.0-alpha
+# Kerosene-zh (fork) · based on Kerosene v0.10.0-alpha
 
 <img width="2560" height="1369" alt="darner v2026 12 02 03-test_5KqHjylS3Q" src="https://github.com/user-attachments/assets/b0f86cd1-7500-45b1-8f2f-5f3111240581" />
 
 ![Watch the Kerosene 0.9.0 showcase](https://www.youtube.com/watch?v=_8GTZNQ_laI)
 
+A community fork of **[ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene)** focused on **Simplified Chinese**, a **Frequently Used** page, and **Remember Mod Toggles**. Upstream remains the official project at [kerosene.gg](https://kerosene.gg).
+
 A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under **VIctory**, **foxhound**,
 **darner**, **larp** (listed as CNF, including forks of it such as GIMZZY's build and **larp-amd**) or **Ocean Drive**, built on the **ViceHook** SDK. Offline only.
 
-**[Download the latest release](https://github.com/ACDevkit/Kerosene/releases/latest)** · [kerosene.gg](https://kerosene.gg)
+**[Download / CI artifacts](https://github.com/woq/Kerosene-zh/actions)** · [Upstream releases](https://github.com/ACDevkit/Kerosene/releases/latest) · [kerosene.gg](https://kerosene.gg)
 
-**Community:** [Discord](https://discord.gg/sDN7XhsYy7) · [Fluxer](https://fluxer.gg/FzUNNmdM) · [YouTube](https://www.youtube.com/@GetKerosene) · [X](https://x.com/KEROSENEGG)
+**Upstream community:** [Discord](https://discord.gg/sDN7XhsYy7) · [Fluxer](https://fluxer.gg/FzUNNmdM) · [YouTube](https://www.youtube.com/@GetKerosene) · [X](https://x.com/KEROSENEGG)
+
+### This fork adds
+
+- **常用 / Frequently Used** as the first main-menu page: remembers your ten most-used single actions and toggles (no multi-step rows such as Set Cash), saved in `Kerosene\frequent.txt`
+- **记忆功能开关 / Remember Mod Toggles** (Menu Settings): Player, Weapons and spawn switches restore on the next start when enabled
+- GitHub Actions builds `Kerosene.asi` on every push (`.github/workflows/build.yml`) — no local Visual Studio required to get a binary
 
 **New in 0.10.0: Addons.** Other plugins can now add their own pages to Kerosene's menu. Drop an addon's `.asi` next
 to `Kerosene.asi` and its pages show under **Addons** on the main menu; making your own takes one C header and two
@@ -93,6 +101,10 @@ ViceHook loaded twice) made every action happen twice before 0.9.1: two cars per
 - **World:** Clear Area, freeze traffic, riots, teleport bookmarks, 1,414 named Locations, 1,424 scenario animations.
   Every teleport lands you on the ground (or the water), never under it
 - **Languages:** English and Simplified Chinese (Menu Settings > Language), translated by [xuanwoa](https://github.com/xuanwoa)
+- **Frequently Used:** the first page on the main menu; your ten most-used single actions and toggles, one click away,
+  saved in `Kerosene\frequent.txt`. Multi-step commands (text box, another page, or a value such as Set Cash) aren't kept
+- **Remember Mod Toggles:** Menu Settings switch (on by default); restores Player / Weapons / Vehicle Spawner toggles
+  from `settings.ini` on the next launch (God Mode, Never Wanted, Infinite Ammo, Spawn Inside, and so on)
 - **Addons:** other people's pages in the menu. Drop an addon's `.asi` next to `Kerosene.asi` and it shows under
   **Addons**, switched on and off in Addon Settings, with every call guarded (see [Addons](#addons))
 - Custom themes (`themes\*.ini`), keyboard and Xbox / PlayStation pads
@@ -199,6 +211,9 @@ marked **N/A**, and say what to use instead. The full list, with the reasons, is
 2. Double-click `build.bat`. It finds the compiler, builds against the ViceHook SDK in `sdk\vicehook`, and writes
    `build\Kerosene.asi`.
 
+GitHub Actions builds the same `Kerosene.asi` on every push and pull request (`.github\workflows\build.yml`,
+Windows + MSVC) and attaches it to the run as an artifact; it also runs `tools\validate_locales.py`.
+
 `release.bat` does the same, then makes the two install zips in `dist\` (`Kerosene-<version>-victory-darner.zip`, and
 `Kerosene-<version>-larp.zip` laid out for larp; it prints their SHA-256, which GitHub also lists beside each file) (it expects the `ViceHook.dll` to ship at
 `build\ViceHook.dll`, or `VICEHOOK_DLL`, and ViceHook's larp loader at `build\xinput1_4.dll`, or `VICEHOOK_LOADER`). To build against another ViceHook SDK, set `VICEHOOK_SDK` to the folder
@@ -259,8 +274,9 @@ contains no game files: the scripts in `tools/` read your own copy.
 
 ## Licence
 
-Kerosene is MIT-licensed (`LICENSE`), copyright (c) 2026 ACDevkit and the Kerosene contributors. The official source is
-[github.com/ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene) and the official site is [kerosene.gg](https://kerosene.gg).
-Forks and rebuilds are welcome under the MIT terms: keep the copyright and permission notice in `LICENSE`, and keep the
-third-party credits above and in `release\THIRD-PARTY.txt`, which carry their own terms (the NativeDB and the landmarks
-data need attribution under CC BY 4.0). Third-party parts keep their own licences.
+Kerosene is MIT-licensed (`LICENSE`), copyright (c) 2026 ACDevkit and the Kerosene contributors. The official upstream
+source is [github.com/ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene) and the official site is
+[kerosene.gg](https://kerosene.gg). This repository (`woq/Kerosene-zh`) is a public MIT fork: keep the copyright and
+permission notice in `LICENSE`, and keep the third-party credits above and in `release\THIRD-PARTY.txt`, which carry
+their own terms (the NativeDB and the landmarks data need attribution under CC BY 4.0). Third-party parts keep their
+own licences.

@@ -128,6 +128,8 @@ bool walletRecord(uint64_t guid[2], uint32_t* qty);  // story wallet (read only)
 int buildMenu();
 void tick(double now);
 void reset();
+void loadPrefs();  // settings.ini player_* when Remember Mod Toggles is on
+void savePrefs();  // write the current Player switches
 }  // namespace player
 // Story-mode cash through the game's own inventory code (wallet.cpp). Build 1.0.2.1 only: every call is
 // signature-checked and guarded, and a fault switches it off for the session.
@@ -195,6 +197,8 @@ namespace vehicles {
 int buildSpawner();
 int buildOptions();
 void tick(double now);
+void loadPrefs();  // settings.ini spawn_* when Remember Mod Toggles is on
+void savePrefs();
 std::string placementProbe(const std::string& model);  // lab vplace: model dimensions, the nearest road node, the spot a spawn would take
 float baseHeight(const Entity& v);  // its origin's height above its wheels' base (the model's own size; 1 m when unknown)
 }  // namespace vehicles
@@ -316,6 +320,8 @@ namespace anims     { int buildMenu(); }  // scenario animations (animations.cpp
 namespace weapons  {
 int buildMenu();
 void tick(double now);
+void loadPrefs();  // settings.ini weapon_* when Remember Mod Toggles is on
+void savePrefs();
 std::string inventory(const Ped& p);
 void testImpact(int mode);
 std::string giveWithFit(uint32_t weapon, int mode);  // lab wfit: one give with an explicit landing mode (0 keep, 1 swap, 2 store)

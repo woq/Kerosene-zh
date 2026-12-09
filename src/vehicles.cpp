@@ -637,23 +637,25 @@ int buildSpawner() {
     };
 
     ui::get(id).rebuild = [](ui::Menu& m) {
+        auto persist = [] { if (ui::settings.rememberMods) savePrefs(); };
         m.toggle("Spawn Inside", &g_spawnInside, "Seat you in the driver's seat as soon as it spawns. Off: it appears in the "
-                 "nearest clear spot in front of you.")
+                 "nearest clear spot in front of you.", persist)
             .toggle("Despawn Previous", &g_despawnPrev, "One spawned vehicle at a time: the one you spawned before is deleted "
                     "before the next one appears. Sitting in it, it's held still while the new one appears beside it, you're "
                     "moved into the new one and the old one goes at once. Off: they stay, each in its own clear spot, up to the "
-                    "Spawn Limit.")
+                    "Spawn Limit.", persist)
             .list("Placement", &g_place, {"Beside You", "On the Road"},
                   "Where a new vehicle goes. Beside You: the nearest clear spot ahead of you, then beside and behind, like a "
                   "car park. On the Road (EXP): lined up on the nearest road, facing the traffic, using the game's own road "
-                  "nodes; beside you when there's no clear road spot. Every spot is checked against the vehicles around it.")
+                  "nodes; beside you when there's no clear road spot. Every spot is checked against the vehicles around it.",
+                  persist)
             .toggle(i18n::tr("No Trackers"), &vtrackers::enabled(), i18n::tr("Every vehicle you spawn comes without a tracker. In GTA VI a tracker is "
                     "a part from the car's factory preset (most police, military and expensive cars have one): it's taken off "
                     "with the game's own remove call and checked again 1.5 s and 5 s later. If it won't come off, a plain "
                     "spawn gets one of its model's tracker-free presets (paint and trim can differ); a police version keeps its "
-                    "look. Vehicle Options > Remove Tracker does it for the car you're in."))
+                    "look. Vehicle Options > Remove Tracker does it for the car you're in."), persist)
             .integer("Spawn Limit", &g_limit, 2, 50, 1, "%d", "With Despawn Previous off: the most spawned vehicles kept. "
-                     "Spawning one more deletes the oldest (never the one you're in).")
+                     "Spawning one more deletes the oldest (never the one you're in).", persist)
             .action("Delete Last Spawned", "Remove the last vehicle you spawned.", [] {
                 if (!game::exists(g_last)) return util::notify("Nothing to delete");
                 if (game::vehicle() == g_last) TASK::CLEAR_PED_TASKS_IMMEDIATELY(game::me(), FALSE, FALSE);
@@ -838,6 +840,28 @@ void tick(double now) {
         VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, float(g_topSpeed));  // once per vehicle you get into
         s_topApplied = v;
     }
+}
+
+void loadPrefs() {
+    if (!ui::settings.rememberMods) return;
+    util::Ini ini;
+    ini.load(util::dataDir() + L"settings.ini");
+    g_spawnInside = ini.geti("spawn_inside", g_spawnInside ? 1 : 0) != 0;
+    g_despawnPrev = ini.geti("spawn_despawn_prev", g_despawnPrev ? 1 : 0) != 0;
+    g_place = std::max(0, std::min(1, ini.geti("spawn_placement", g_place)));
+    g_limit = std::max(2, std::min(50, ini.geti("spawn_limit", g_limit)));
+    vtrackers::enabled() = ini.geti("spawn_no_trackers", vtrackers::enabled() ? 1 : 0) != 0;
+}
+
+void savePrefs() {
+    util::Ini ini;
+    ini.load(util::dataDir() + L"settings.ini");
+    ini.seti("spawn_inside", g_spawnInside);
+    ini.seti("spawn_despawn_prev", g_despawnPrev);
+    ini.seti("spawn_placement", g_place);
+    ini.seti("spawn_limit", g_limit);
+    ini.seti("spawn_no_trackers", vtrackers::enabled());
+    ini.save(util::dataDir() + L"settings.ini", nullptr);
 }
 
 }  // namespace vehicles

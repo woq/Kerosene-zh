@@ -9,6 +9,7 @@ bool g_unloaded = false;
 namespace {
 void buildMenus() {
     const int home = ui::create("Main Menu", "main_menu");  // id 0: where the menu opens
+    const int frequentM = ui::frequent::buildMenu();
     const int playerM = player::buildMenu();
     const int spawner = vehicles::buildSpawner();
     const int vopts = vehicles::buildOptions();
@@ -31,6 +32,7 @@ void buildMenus() {
     ui::get(creator).link("Saved Locations", marks, "Your named X, Y, Z bookmarks.");
     ui::get(pedM).link("Animations", animsM, "Every scenario animation in the game, on you or the peds around you.");
     ui::get(home)
+        .link("Frequently Used", frequentM, "Your ten most-used single commands, ready in one click.")
         .link("Player", playerM, "God mode, invisibility, noclip, first person, wanted level, cash, vitals.")
         .link("Weapons", weaponsM, "Every weapon by name, loadouts, infinite ammo, explosive rounds and gun modes.")
         .link("Vehicle Spawner", spawner, "Every vehicle in the game by category, spawn inside, despawn previous.")
@@ -64,10 +66,14 @@ void uiMain() {
     settingsm::load();
     speedometer::load();
     visuals::load();
+    player::loadPrefs();   // Remember Mod Toggles: Player / Weapons / spawn switches
+    weapons::loadPrefs();
+    vehicles::loadPrefs();
     models::load();
     bookmarks::load();
     locations::load();
     buildMenus();
+    ui::frequent::load();  // resolve saved commands after every page exists
 
     // One log line for the start (the notification says the same, so it isn't logged a second time).
     const uint32_t ver = getGameVersion();

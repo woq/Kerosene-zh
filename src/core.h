@@ -156,6 +156,7 @@ enum class Badge : uint8_t { None, Exp, NA };
 struct Item {
     Type type = Type::Action;
     std::string label, desc;
+    std::string key;  // English source of label, before translation: a stable id for "Frequently Used"
     std::function<void()> fn;  // Action: on select. Toggle/Int/Float/List: after a change. Link: before entering.
     bool* b = nullptr;
     int* i = nullptr;
@@ -195,6 +196,8 @@ struct Menu {
 
 int create(const char* title, const char* image = nullptr);
 Menu& get(int id);
+int menuCount();
+bool runCommand(int menu, const std::string& key);  // re-run a remembered command by its English key
 void push(int id);
 void pop();
 void open();
@@ -237,6 +240,7 @@ struct Settings {
     bool cleanMode = false;     // clean recording: hide all Kerosene drawing and notifications
     bool showHints = true;      // footer key hints
     bool pricedown = true;      // page titles in Pricedown (Kerosene\pricedown letter images)
+    bool rememberMods = true;   // restore Player / Weapons / spawn toggles from settings.ini on start
     std::string language = "en-US";  // locale file selected for the next plugin reload
     int keys[5] = {0, 0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
 };
@@ -271,6 +275,13 @@ int reloadThemes();                       // re-scan themes\ (also done whenever
 extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;
+
+// Frequently used commands (src/frequent.cpp): the ten simple actions/toggles used most, on the first page.
+namespace frequent {
+int buildMenu();                                  // create the page, return its id
+void load();                                      // read frequent.txt after all menus exist
+void note(int menu, const Item& it, bool dialog); // count a use; dialog: its fn opened a text box / another page
+}  // namespace frequent
 }  // namespace ui
 
 // ============================================================================================

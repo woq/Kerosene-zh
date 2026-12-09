@@ -1,0 +1,36 @@
+name: Build Kerosene.asi
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      # build.bat finds cl.exe through vswhere too, but this makes the x64 toolchain explicit.
+      - name: Set up MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Validate locale files
+        run: python tools/validate_locales.py
+
+      - name: Compile Kerosene.asi
+        shell: cmd
+        run: build.bat
+
+      - name: Upload the plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kerosene.asi
+          path: build/Kerosene.asi
+          if-no-files-found: error

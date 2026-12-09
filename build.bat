@@ -11,7 +11,7 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 
 rem A double-clicked .bat is launched with cmd /c, which closes the window the moment we exit.
-echo %CMDCMDLINE% | findstr /I /C:"/c " >nul && set "PAUSE_AT_END=1"
+echo %CMDCMDLINE% | findstr /I /C:"/c " >nul && if not defined CI set "PAUSE_AT_END=1"
 
 if "%VICEHOOK_SDK%"=="" set "VICEHOOK_SDK=%~dp0sdk\vicehook"
 

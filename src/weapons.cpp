@@ -784,11 +784,13 @@ int buildMenu() {
         }
     };
 
+    auto persist = [] { if (ui::settings.rememberMods) savePrefs(); };
     ui::get(ammo)
         .action("Refill All Ammo", "Max ammo for every weapon.", [] { validate(); refillAll(); util::notify("Ammo refilled"); })
-        .toggle("Infinite Ammo", &g_infAmmo, "Keeps the weapon in your hands full.")
-        .toggle("No Reload", &g_noReload, "Bottomless magazine.", [] {
+        .toggle("Infinite Ammo", &g_infAmmo, "Keeps the weapon in your hands full.", persist)
+        .toggle("No Reload", &g_noReload, "Bottomless magazine.", [persist] {
             if (!g_noReload) WEAPON::SET_PED_INFINITE_AMMO_CLIP(game::me(), FALSE);
+            persist();
         })
         .action("Remove All Ammo", "Empties every weapon.", [] { WEAPON::_REMOVE_ALL_PED_AMMO(game::me()); });
 
@@ -796,9 +798,29 @@ int buildMenu() {
         .list("Impact Effect", &g_impact, kImpactNames, "What happens where your shots land.")
         .integer("Explosion Type", &g_explosionType, 0, 80, 1, "%d", "The game's explosion type for Explosive rounds.")
         .real("Explosion Size", &g_explosionSize, 0.1f, 10.f, 0.1f, "%.1fx", "Explosion scale.")
-        .toggle("Explosion Sound", &g_explosionSound, "Audible explosions.")
-        .toggle("One-Hit Kills", &g_oneHit, "Any ped you shoot dies at once.");
+        .toggle("Explosion Sound", &g_explosionSound, "Audible explosions.", persist)
+        .toggle("One-Hit Kills", &g_oneHit, "Any ped you shoot dies at once.", persist);
     return id;
+}
+
+void loadPrefs() {
+    if (!ui::settings.rememberMods) return;
+    util::Ini ini;
+    ini.load(util::dataDir() + L"settings.ini");
+    g_infAmmo = ini.geti("weapon_inf_ammo", g_infAmmo) != 0;
+    g_noReload = ini.geti("weapon_no_reload", g_noReload) != 0;
+    g_oneHit = ini.geti("weapon_one_hit", g_oneHit) != 0;
+    g_explosionSound = ini.geti("weapon_explosion_sound", g_explosionSound) != 0;
+}
+
+void savePrefs() {
+    util::Ini ini;
+    ini.load(util::dataDir() + L"settings.ini");
+    ini.seti("weapon_inf_ammo", g_infAmmo);
+    ini.seti("weapon_no_reload", g_noReload);
+    ini.seti("weapon_one_hit", g_oneHit);
+    ini.seti("weapon_explosion_sound", g_explosionSound);
+    ini.save(util::dataDir() + L"settings.ini", nullptr);
 }
 
 void tick(double now) {

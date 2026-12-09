@@ -348,11 +348,42 @@ void reset() {
     applyOffs(before);
 }
 
+void loadPrefs() {
+    if (!ui::settings.rememberMods) return;
+    util::Ini ini;
+    ini.load(util::dataDir() + L"settings.ini");
+    S.god = ini.geti("player_god", S.god) != 0;
+    S.invisible = ini.geti("player_invisible", S.invisible) != 0;
+    S.freeze = ini.geti("player_freeze", S.freeze) != 0;
+    S.policeIgnore = ini.geti("player_police_ignore", S.policeIgnore) != 0;
+    S.everyoneIgnore = ini.geti("player_everyone_ignore", S.everyoneIgnore) != 0;
+    S.neverWanted = ini.geti("player_never_wanted", S.neverWanted) != 0;
+    S.noRagdoll = ini.geti("player_no_ragdoll", S.noRagdoll) != 0;
+    S.stamina = ini.geti("player_stamina", S.stamina) != 0;
+    S.runSpeed = std::max(1.0f, std::min(5.0f, ini.getf("player_run_speed", S.runSpeed)));
+}
+
+void savePrefs() {
+    util::Ini ini;
+    ini.load(util::dataDir() + L"settings.ini");
+    ini.seti("player_god", S.god);
+    ini.seti("player_invisible", S.invisible);
+    ini.seti("player_freeze", S.freeze);
+    ini.seti("player_police_ignore", S.policeIgnore);
+    ini.seti("player_everyone_ignore", S.everyoneIgnore);
+    ini.seti("player_never_wanted", S.neverWanted);
+    ini.seti("player_no_ragdoll", S.noRagdoll);
+    ini.seti("player_stamina", S.stamina);
+    ini.setf("player_run_speed", S.runSpeed);
+    ini.save(util::dataDir() + L"settings.ini", nullptr);
+}
+
 int buildMenu() {
     int id = ui::create("Player", "player");
     // Each toggle remembers the state before the change so applyOffs() can undo exactly that.
-    auto changed = [](bool State::*flag) {
-        return [flag] { State b = S; b.*flag = !(S.*flag); applyOffs(b); };
+    auto persist = [] { if (ui::settings.rememberMods) savePrefs(); };
+    auto changed = [persist](bool State::*flag) {
+        return [flag, persist] { State b = S; b.*flag = !(S.*flag); applyOffs(b); persist(); };
     };
     // Rows run in the order a player reaches for them: survival, wanted level, money, then movement, stealth and the rest.
     // Cash & Bank is a page of its own: ten rows used in bursts, not every minute.
@@ -374,10 +405,13 @@ int buildMenu() {
         .link("Cash & Bank", cashM, "Your wallet and your BuckMe bank balance: see them, add to them, set the wallet.");
     noclip::toggleRow(ui::get(id));
     ui::get(id)
-        .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.")
+        .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.", persist)
         .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit, explosions included.", changed(&State::noRagdoll))
         .real("Run Speed", &S.runSpeed, 1.0f, 5.0f, 0.25f, "%.2fx", "How fast you walk, run and sprint on foot, up to 5x (2x is a fast sprint, 5x keeps up with traffic). You're pushed along the way you're moving while you're on the ground; a jump keeps your speed but never adds to it.",
-              [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
+              [persist] {
+                  if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f);
+                  persist();
+              })
         .toggle("Invisible", &S.invisible, "Hides your character.", changed(&State::invisible))
         .toggle("Police Ignore You", &S.policeIgnore, "Police won't react to you.", changed(&State::policeIgnore))
         .toggle("Everyone Ignores You", &S.everyoneIgnore, "No ped reacts to you.", changed(&State::everyoneIgnore))
