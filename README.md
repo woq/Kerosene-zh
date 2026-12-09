@@ -1,4 +1,4 @@
-# Kerosene-zh (fork) · v0.10.2-alpha
+# Kerosene-zh (fork) · v0.10.3-alpha
 
 <img width="2560" height="1369" alt="darner v2026 12 02 03-test_5KqHjylS3Q" src="https://github.com/user-attachments/assets/b0f86cd1-7500-45b1-8f2f-5f3111240581" />
 
@@ -15,8 +15,8 @@ A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under *
 
 ### This fork adds
 
-- **常用 / Frequently Used** as the first main-menu page: remembers your ten most-used single actions and toggles (no multi-step rows such as Set Cash), saved in `Kerosene\frequent.txt`
-- **记忆功能开关 / Remember Mod Toggles** (Menu Settings): Player, Weapons and spawn switches restore on the next start when enabled
+- **常用 / Frequently Used** as the first main-menu page: remembers your ten most-used **one-shot actions** only (Heal, Instant Repair… — not switches, not Set Cash), saved in `Kerosene\frequent.txt`
+- **记忆功能开关 / Remember Mod Toggles** (Menu Settings): remembers **switch state** (God Mode, Auto Repair, Indestructible, Infinite Ammo…) across launches — does not put those on Frequently Used
 - GitHub Actions builds the full install zips on every push (`.github/workflows/build.yml`: upstream ViceHook from
   Kerosene 0.10.0 + `release.bat` → both emulator packages). Tags `v*` (or workflow_dispatch with publish) create a
   GitHub Release — no local Visual Studio required
@@ -103,10 +103,10 @@ ViceHook loaded twice) made every action happen twice before 0.9.1: two cars per
 - **World:** Clear Area, freeze traffic, riots, teleport bookmarks, 1,414 named Locations, 1,424 scenario animations.
   Every teleport lands you on the ground (or the water), never under it
 - **Languages:** English and Simplified Chinese (Menu Settings > Language), translated by [xuanwoa](https://github.com/xuanwoa)
-- **Frequently Used:** the first page on the main menu; your ten most-used single actions and toggles, one click away,
-  saved in `Kerosene\frequent.txt`. Multi-step commands (text box, another page, or a value such as Set Cash) aren't kept
-- **Remember Mod Toggles:** Menu Settings switch (on by default); restores Player / Weapons / Vehicle Spawner toggles
-  from `settings.ini` on the next launch (God Mode, Never Wanted, Infinite Ammo, Spawn Inside, and so on)
+- **Frequently Used:** the first page on the main menu; your ten most-used one-shot actions, one click away,
+  saved in `Kerosene\frequent.txt`. Switches and multi-step commands (Set Cash, text boxes) aren't kept here
+- **Remember Mod Toggles:** Menu Settings (on by default); restores Player / Weapons / Vehicle option switches from
+  `settings.ini` (God Mode, Auto Repair, Indestructible, Infinite Ammo, Spawn Inside…). State only — not listed under Frequently Used
 - **Addons:** other people's pages in the menu. Drop an addon's `.asi` next to `Kerosene.asi` and it shows under
   **Addons**, switched on and off in Addon Settings, with every call guarded (see [Addons](#addons))
 - Custom themes (`themes\*.ini`), keyboard and Xbox / PlayStation pads

@@ -1138,7 +1138,7 @@ void adjust(Item& it, int dir) {
     default: break;
     }
     if (changed && it.fn) it.fn();
-    if (changed && it.type == Type::Toggle) frequent::note(currentMenu(), it, false);
+    // Toggles are prefs (Remember Mod Toggles), never Frequently Used.
 }
 
 void activate(Item& it) {
@@ -1169,8 +1169,8 @@ void activate(Item& it) {
 bool runCommandImpl(int menu, const std::string& key) {
     if (menu < 0 || menu >= int(g_menus.size())) return false;
     for (Item& it : get(menu).items)
-        if (it.key == key && (it.type == Type::Action || it.type == Type::Toggle)) {
-            activate(it);  // same path as selecting the row: keeps the experimental gate and usage count
+        if (it.key == key && it.type == Type::Action) {
+            activate(it);  // one-shot only; toggles are Remember Mod Toggles, not Frequent
             return true;
         }
     return false;

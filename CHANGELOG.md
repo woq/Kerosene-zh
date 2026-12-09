@@ -5,6 +5,13 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## 0.10.3-alpha (2026-12-09) — Kerosene-zh
+
+Changed
+- **Frequently Used is one-shot actions only.** Switches (God Mode, Auto Repair, Indestructible…) are never added to
+  that page; **Remember Mod Toggles** keeps their on/off state in `settings.ini` instead (Vehicle Options Auto Repair /
+  Indestructible included). Old toggle lines in `frequent.txt` are dropped on load.
+
 ## 0.10.2-alpha (2026-12-09) — Kerosene-zh
 
 Changed

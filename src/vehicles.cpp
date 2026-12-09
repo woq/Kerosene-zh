@@ -734,7 +734,8 @@ int buildOptions() {
             Vehicle v = needVehicle();
             if (v.valid()) for (int t = 0; t < 8; ++t) VEHICLE::SET_VEHICLE_TYRE_FIXED(v, t);
         })
-        .toggle("Auto Repair", &g_autoRepair, "Keep the vehicle you're in fully repaired.")
+        .toggle("Auto Repair", &g_autoRepair, "Keep the vehicle you're in fully repaired.",
+                [] { if (ui::settings.rememberMods) savePrefs(); })
         .toggle("Indestructible", &g_god, "Your vehicle can't be damaged and its tyres can't burst.", [] {
             Vehicle v = game::vehicle();
             if (!g_god && v.valid()) {
@@ -742,6 +743,7 @@ int buildOptions() {
                 VEHICLE::SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED(v, TRUE);
                 VEHICLE::SET_VEHICLE_TYRES_CAN_BURST(v, TRUE);
             }
+            if (ui::settings.rememberMods) savePrefs();
         })
         .list("Engine Power", &g_power, powers, "Engine power multiplier, held every frame while you drive.", [] {
             Vehicle v = game::vehicle();
@@ -851,6 +853,8 @@ void loadPrefs() {
     g_place = std::max(0, std::min(1, ini.geti("spawn_placement", g_place)));
     g_limit = std::max(2, std::min(50, ini.geti("spawn_limit", g_limit)));
     vtrackers::enabled() = ini.geti("spawn_no_trackers", vtrackers::enabled() ? 1 : 0) != 0;
+    g_autoRepair = ini.geti("vehicle_auto_repair", g_autoRepair) != 0;
+    g_god = ini.geti("vehicle_indestructible", g_god) != 0;
 }
 
 void savePrefs() {
@@ -861,6 +865,8 @@ void savePrefs() {
     ini.seti("spawn_placement", g_place);
     ini.seti("spawn_limit", g_limit);
     ini.seti("spawn_no_trackers", vtrackers::enabled());
+    ini.seti("vehicle_auto_repair", g_autoRepair);
+    ini.seti("vehicle_indestructible", g_god);
     ini.save(util::dataDir() + L"settings.ini", nullptr);
 }
 

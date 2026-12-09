@@ -1,8 +1,8 @@
 // Kerosene - frequently used commands: the "Frequently Used" (常用) page, first on the main menu.
-// Counts single-step menu actions and toggles, keeps the ten most used in Kerosene\frequent.txt and
-// runs them straight from this page. Multi-step commands are deliberately left out: rows that open a
-// text box or another page, and actions that depend on a slider/list on their own page (for example
-// Cash & Bank > Set Cash depends on Cash Amount).
+// Counts one-shot menu actions only (Heal, Instant Repair...), keeps the ten most used in
+// Kerosene\frequent.txt and runs them from this page. Switches (God Mode, Auto Repair...) are NOT
+// listed here: Menu Settings > Remember Mod Toggles restores their on/off state. Multi-step rows
+// (text box, another page, or a value such as Set Cash) are left out too.
 #include "kerosene.h"
 
 #include <algorithm>
@@ -66,6 +66,10 @@ void load() {
         const int id = findMenu(e.menu, e.title);
         if (id < 0) continue;  // a page removed from this build
         e.menu = id;
+        bool action = false;
+        for (const Item& row : get(id).items)
+            if (row.key == e.key) { action = row.type == Type::Action; break; }
+        if (!action) continue;  // drop old toggle lines: those belong to Remember Mod Toggles
         bool dup = false;
         for (const Entry& have : g_list)
             if (have.menu == id && have.key == e.key) { dup = true; break; }
@@ -78,15 +82,14 @@ void load() {
 void note(int menu, const Item& it, bool dialog) {
     if (dialog || menu < 0 || menu >= menuCount() || menu == g_menu) return;
     if (it.key.empty() || it.badge == Badge::NA) return;
-    if (it.type != Type::Action && it.type != Type::Toggle) return;
-    // "..." opens a text box; "Set/Add/Give/Apply ..." uses a value picked on the page (e.g. Set Cash),
-    // so neither is a single command. Plain actions and toggles stay eligible.
+    if (it.type != Type::Action) return;  // toggles: Remember Mod Toggles, never this page
+    // "..." opens a text box; "Set/Add/Give/Apply ..." uses a value picked on the page (e.g. Set Cash).
     if (it.key.size() >= 3 && it.key.compare(it.key.size() - 3, 3, "...") == 0) return;
     static const char* kPickedValue[] = {"Set ", "Add ", "Give ", "Apply "};
     bool picked = false;
     for (const char* p : kPickedValue)
         if (it.key.compare(0, strlen(p), p) == 0) { picked = true; break; }
-    if (picked && it.type == Type::Action)
+    if (picked)
         for (const Item& row : get(menu).items)
             if (row.type == Type::Int || row.type == Type::Float || row.type == Type::List) return;
 
@@ -104,7 +107,8 @@ int buildMenu() {
     get(g_menu).rebuild = [](Menu& m) {
         if (g_list.empty())
             m.info("Nothing remembered yet",
-                   "Use any menu action or toggle: your ten most-used single commands collect here, ready in one click.");
+                   "Use one-shot menu actions (Heal, Instant Repair...). Your ten most-used collect here. "
+                   "Switches like God Mode are remembered under Menu Settings > Remember Mod Toggles, not on this page.");
         else {
             for (size_t i = 0; i < g_list.size(); ++i) {
                 const int idx = int(i);

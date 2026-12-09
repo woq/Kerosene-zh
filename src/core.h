@@ -240,7 +240,7 @@ struct Settings {
     bool cleanMode = false;     // clean recording: hide all Kerosene drawing and notifications
     bool showHints = true;      // footer key hints
     bool pricedown = true;      // page titles in Pricedown (Kerosene\pricedown letter images)
-    bool rememberMods = true;   // restore Player / Weapons / spawn toggles from settings.ini on start
+    bool rememberMods = true;   // restore Player / Weapons / Vehicle option toggles from settings.ini on start
     std::string language = "zh-CN";  // Kerosene-zh default; locale file for the next plugin reload
     int keys[5] = {0, 0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
 };
@@ -276,7 +276,7 @@ extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;
 
-// Frequently used commands (src/frequent.cpp): the ten simple actions/toggles used most, on the first page.
+// Frequently used commands (src/frequent.cpp): the ten one-shot actions used most, on the first page (not toggles).
 namespace frequent {
 int buildMenu();                                  // create the page, return its id
 void load();                                      // read frequent.txt after all menus exist

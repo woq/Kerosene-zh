@@ -148,7 +148,7 @@ int buildMenu() {
         })
         .real("Text Vertical Nudge", &s.textNudge, -0.30f, 0.30f, 0.02f, "%+.2f", "Raise or lower text inside its rows if it sits off-centre on your setup.", persist)
         .toggle("Remember Mod Toggles", &s.rememberMods,
-                "When on, Player and Weapons switches (God Mode, Never Wanted, Infinite Ammo...) come back the next time you start. Off: they always start off.",
+                "When on, Player / Weapons / Vehicle switches (God Mode, Never Wanted, Infinite Ammo, Auto Repair, Indestructible...) come back the next time you start. Off: they always start off. Does not put those switches on Frequently Used.",
                 [] {
                     save();
                     if (ui::settings.rememberMods) {
