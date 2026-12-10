@@ -242,15 +242,16 @@ struct Settings {
     bool pricedown = true;      // page titles in Pricedown (Kerosene\pricedown letter images)
     bool rememberMods = true;   // restore Player / Weapons / Vehicle option toggles from settings.ini on start
     std::string language = "zh-CN";  // Kerosene-zh default; locale file for the next plugin reload
-    int keys[5] = {0, 0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
+    int keys[6] = {0, 0, 0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
 };
 extern Settings settings;
 
-// Hotkeys, set in Menu Settings > Hotkeys or settings.ini (menu_key, clean_key, ghost_key, noclip_key, first_person_key: a key
-// name such as F6, or auto). Automatic: F7 / F8 / F9 / F11 / F5, but F6 / F10 / F9 / F11 / F5 under darner, which uses F1-F3,
-// F7 and F8 itself, and F5 / F8 / F4 / F11 / F12 under larp, which uses F6, F7, F9 and F10 (GIMZZY's build F2 too). A key
-// the emulator uses can't be a hotkey; an automatic key that one you picked has moves to a spare one.
-enum class Hotkey : uint8_t { Menu, CleanMode, Ghost, Noclip, FirstPerson, Count };
+// Hotkeys, set in Menu Settings > Hotkeys or settings.ini (menu_key, clean_key, ghost_key, noclip_key, first_person_key,
+// waypoint_key: a key name such as F6, or auto). Automatic: F7 / F8 / F9 / F11 / F5 / F4, but F6 / F10 / F9 / F11 / F5 / F4
+// under darner, which uses F1-F3, F7 and F8 itself, and F5 / F8 / F3 / F11 / F12 / F4 under larp, which uses F6, F7, F9 and
+// F10 (GIMZZY's build F2 too). A key the emulator uses can't be a hotkey; an automatic key that one you picked has moves
+// to a spare one.
+enum class Hotkey : uint8_t { Menu, CleanMode, Ghost, Noclip, FirstPerson, Waypoint, Count };
 int hotkey(Hotkey h);                       // the key in effect
 int autoHotkey(Hotkey h);                   // the automatic key on this emulator
 const char* hotkeyLabel(Hotkey h);          // "Open / Close Menu"

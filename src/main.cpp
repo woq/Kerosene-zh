@@ -107,6 +107,8 @@ void uiMain() {
                 ui::settings.cleanMode = !ui::settings.cleanMode;
                 if (!ui::settings.cleanMode) util::notify("Clean recording mode off");
             }
+            if (ui::keyPressed(ui::hotkey(ui::Hotkey::Waypoint)) && !ui::textInputActive() && !ui::capturingKey())
+                bookmarks::waypoint();
             models::validateSome(40);
             game::learnRotationUnits();
             game::trackAim(now);

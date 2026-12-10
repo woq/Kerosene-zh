@@ -1,4 +1,4 @@
-# Kerosene-zh (fork) · v0.10.3-alpha
+# Kerosene-zh (fork) · v0.10.4-alpha
 
 <img width="2560" height="1369" alt="darner v2026 12 02 03-test_5KqHjylS3Q" src="https://github.com/user-attachments/assets/b0f86cd1-7500-45b1-8f2f-5f3111240581" />
 
@@ -153,15 +153,16 @@ on the main menu (0.10.0, the addon API by [NaVAWU](https://github.com/NaVAWU),
 | Change value / page long lists | Left / Right (Num 4 / 6) | d-pad left / right |
 | Select | Enter (Num 5) | A (cross) |
 | Back | Backspace (Num 0) | B (circle) |
-| Ghost Observer on / off | F9 (F4 under larp and its forks)* | |
+| Ghost Observer on / off | F9 (F3 under larp and its forks)* | |
 | Noclip on / off | F11* | |
 | First Person on / off | F5 (F12 under larp, which has its own on F7)* | |
+| Teleport to Waypoint | F4* | |
 | Clean recording mode | F8 (F10 under darner)* | |
 | Noclip | WASD (where the camera looks), Space/E up, Ctrl/Q down, Shift fast, Alt slow | left stick, triggers |
 | Freecam | WASD, Space/E up, Ctrl/Q down, Shift fast, Alt slow, mouse or arrows look, Z/X zoom | left stick, triggers, right stick look |
 
 \* Hotkeys can be changed in Menu Settings > Hotkeys (press a row, then the new key) or in `Kerosene\settings.ini`
-(`menu_key`, `clean_key`, `ghost_key`, `noclip_key`, `first_person_key`: F1-F12, Home, End, Page Up, Page Down, Delete, Num * / - +, Scroll Lock,
+(`menu_key`, `clean_key`, `ghost_key`, `noclip_key`, `first_person_key`, `waypoint_key`: F1-F12, Home, End, Page Up, Page Down, Delete, Num * / - +, Scroll Lock,
 Pause, or `auto`). darner uses F1-F3, F7 and F8 for its own menus; larp F6 (lets the mouse go), F7 (its first-person
 view), F9 and F10 (GIMZZY's build also F2). Those can't be Kerosene hotkeys there; ViceHook uses ` and Insert.
 Pads: Xbox pads (and anything DS4Windows or Steam shows as one) under every layer; under larp, larp-amd and GIMZZY's build

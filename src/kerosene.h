@@ -276,6 +276,7 @@ std::string check(const std::string& category, int first, int count);
 namespace bookmarks {
 int buildMenu();
 void load();
+void waypoint();      // Teleport to Waypoint (menu action and hotkey)
 void rememberSpot();  // call right before a teleport of the player: Undo Last Teleport comes back here
 void undo();          // Undo Last Teleport
 void forgetLastSpot();  // the teleport didn't happen after all (you were put back): drop its undo entry

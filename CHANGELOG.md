@@ -5,6 +5,12 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## 0.10.4-alpha (2026-12-10) — Kerosene-zh
+
+Added
+- **Teleport to Waypoint hotkey** (`waypoint_key`, default **F4**). On larp, Ghost Observer moves to **F3** so F4 is
+  the waypoint teleport.
+
 ## 0.10.3-alpha (2026-12-09) — Kerosene-zh
 
 Changed

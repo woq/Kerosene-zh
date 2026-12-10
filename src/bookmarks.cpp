@@ -57,16 +57,6 @@ void undoTeleport() {
     util::notify(g_undo.empty() ? "Back where you were" : "Back where you were (%zu more to undo)", g_undo.size());
 }
 
-// Waypoint: the ground under it (teleport.cpp). The waypoint's own height, when it has one, is tried first.
-void waypoint() {
-    if (!HUD::IS_WAYPOINT_ACTIVE()) return util::notify("No waypoint set");
-    teleport::Request r;
-    r.to = MAP::_GET_WAYPOINT_COORDS();
-    r.mode = teleport::Mode::Ground;
-    r.label = "the waypoint";
-    teleport::go(r);
-}
-
 // "X Y Z" (or "X Y": find the ground). Returns 3 or 2 numbers read, 0 if neither.
 int parseXYZ(const std::string& s, Vector3* out) {
     std::string t = s;
@@ -78,6 +68,16 @@ int parseXYZ(const std::string& s, Vector3* out) {
     return n;
 }
 }  // namespace
+
+// Waypoint: the ground under it (teleport.cpp). The waypoint's own height, when it has one, is tried first.
+void waypoint() {
+    if (!HUD::IS_WAYPOINT_ACTIVE()) return util::notify("No waypoint set");
+    teleport::Request r;
+    r.to = MAP::_GET_WAYPOINT_COORDS();
+    r.mode = teleport::Mode::Ground;
+    r.label = "the waypoint";
+    teleport::go(r);
+}
 
 void rememberSpot() {
     Entity e = game::mover();
