@@ -22,13 +22,22 @@ A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under *
 
 **Community:** [Discord](https://discord.gg/sDN7XhsYy7) · [Fluxer](https://fluxer.gg/FzUNNmdM) · [YouTube](https://www.youtube.com/@GetKerosene) · [X](https://x.com/KEROSENEGG)
 
-### This fork adds
+## Kerosene-zh 本地修改清单（相对上游 0.10.2-alpha）
 
-- **常用 / Frequently Used** as the first main-menu page: remembers your ten most-used **one-shot actions** only (Heal, Instant Repair… — not switches, not Set Cash), saved in `Kerosene\frequent.txt`
-- **记忆 / Remembered** right under it: lists the switches you turned on and left on (select one to switch it off; **Clear List** switches them all off and forgets). Every switch flip is recorded in `Kerosene\remembered.txt` and, with **记忆功能开关 / Remember Mod Toggles** (Menu Settings, on by default), restored on the next start — Player / Weapons / Vehicle state also lives in `settings.ini`. Noclip, freecam, first person and Menu Settings switches aren't remembered
-- **Teleport to Waypoint hotkey** (`waypoint_key`: F4 under VIctory/darner, Home under larp/Vodka, End under Nerr, F9 under MiniXS — the larp-family menu key moved to F4 upstream in 0.10.2)
-- GitHub Actions builds the full install zips on every push (`.github/workflows/build.yml`: upstream ViceHook from
-  Kerosene 0.10.2 + `release.bat` → both emulator packages, plus the SHA-256 list `update.bat` needs). Tags `v*` (or workflow_dispatch with publish) create a GitHub Release — no local Visual Studio required
+基线：上游 [ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene) `main`（0.10.2-alpha，合并提交 `1558b44`）。下表只列 **本 fork 独有或改动过的东西**；Vehicle Mods、手柄系统、WASD 菜单打开、darner 修复、新安装器/`update.bat`、MiniXS/bandaid 等都是上游原有功能，不在此列。合并前的旧 fork 代码备份在 `backup/zh-0.10.4-before-upstream-0.10.2` 分支。
+
+| 修改 | 说明 | 文件 / 配置 |
+|---|---|---|
+| **默认简体中文** | 全新安装（`settings.ini` 无 `language`）默认 `zh-CN`；Menu Settings > Language 可切回 English (US) | `src/settings.cpp`、`src/i18n.cpp`、`src/core.h`（`Settings.language`） |
+| **常用 / Frequently Used** | 主菜单第一页；只记十个最常用的一次性动作（治疗、立即维修等；开关、多步流程、Set/Add/Give/Apply 类不记），点按直接执行，**Clear List** 两次确认清空 | `src/frequent.cpp`、`Kerosene\frequent.txt`；接入点 `src/ui.cpp`、`src/main.cpp` |
+| **记忆 / Remembered ＋ 记忆功能开关** | 主菜单第二页（常用下面）：列出当前打开的开关，选中即关闭，**Clear List** 全部关闭并忘记。所有开关翻转都记入 `Kerosene\remembered.txt`，开启「记忆功能开关」（默认开）后下次启动自动恢复（等玩家实体出现后才应用）；Player/Weapons/Vehicle 的开关状态另存 `settings.ini`（`player_*`、`weapons_*`、`spawn_*`、`vehicle_*`），两套去重不会反转；旧 prefs 首次自动迁入列表；「关闭全部效果」同时清空记忆。**不记忆**：Noclip、Detached Freecam、Ghost Observer、First Person、菜单设置页的开关 | `src/remembered.cpp`、`Kerosene\remembered.txt`；钩子在 `src/ui.cpp` 的 `adjust()`；`src/settings.cpp`、`player.cpp`、`weapons.cpp`、`vehicles.cpp` 的 prefs 存取 |
+| **传送到导航点快捷键** | 功能未删：「Teleport & Bookmarks → Teleport to Waypoint」菜单项及 `bookmarks::waypoint()` 还在；fork 新增全局快捷键 `waypoint_key`（主循环直达）。键位：VIctory/darner **F4**，larp/Vodka **Home**，Nerr **End**，MiniXS **F9**。larp 系不再是 F4，是因为上游 0.10.2 把 larp 菜单键改到 F4（避开 larp 的 F5 强制步行键导致 W/S 开车失效）；旧存档带 `waypoint_key=F4` 的会在 larp 系自动迁回「auto」并通知。想改回 F4：Menu Settings > Hotkeys 把「Teleport to Waypoint」设为 F4（菜单键会自动挪到空位并提示），或直接改 `settings.ini` 的 `waypoint_key` | `src/bookmarks.cpp`、`src/main.cpp`、`src/ui.cpp`（热键表）、`src/settings.cpp`（迁移/保存） |
+| **独立版本号 9.x.x-zh** | `9.10.2-zh` = 大版本号 9、minor.patch 对齐上游基线 0.10.2、后缀 `zh`；tag `v9.10.2-zh` 不再与上游 `v0.10.x-alpha` 同名冲突；旧 zh 版 0.10.1~0.10.4-alpha 对应 9.0.0~9.0.3-zh（见 CHANGELOG） | `src/version.h`、`CHANGELOG.md` |
+| **GitHub Actions 发布** | 从上游 0.10.2-alpha 包拉取 ViceHook/loader，跑 `release.bat` 打两个安装包＋`SHA256SUMS`（`update.bat` 需要），tag `v*` 或手动 publish 触发 Release；`build.bat`/`release.bat` 在 CI 下不暂停 | `.github/workflows/build.yml` |
+| **测试适配** | sim 默认场景预置 `language=en-US`（否则 fork 的默认中文会让英文标签导航全失效）；新增导航点键位与记忆记录断言，各层键位检查都在 sim 里 | `tests/sim/sim.cpp` |
+| **文档与翻译补充** | 本清单、CHANGELOG 的 9.10.2-zh 条目、`docs/FEATURES.md`/`docs/DEVELOPING.md` 中的 `frequent.txt`/`remembered.txt` 说明、本地化新增字符串（记忆页、记忆功能开关等）的 en-US/zh-CN 条目 | `README.md`、`CHANGELOG.md`、`docs/`、`data/locales/*.ini` |
+
+> 每次发布前请同步更新本表：新增 fork 修改就加一行，移除的功能就删一行，保证清单与代码一致。
 
 | Your build | You download |
 |---|---|
