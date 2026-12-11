@@ -73,6 +73,23 @@ void load() {
             util::log("settings: %s = %s is not a key Kerosene can use; using %s", ui::hotkeyIniKey(h), v.c_str(),
                       ui::keyName(ui::autoHotkey(h)).c_str());
     }
+    // Kerosene-zh, before the reserved-key pass below (so that pass doesn't name a spare key for the menu while a
+    // saved waypoint key still holds its automatic one): old zh builds put Teleport to Waypoint on F4 everywhere,
+    // but upstream 0.10.2 puts the menu on F4 under larp and its forks. A saved waypoint_key on the menu's
+    // automatic key (when the menu key itself is automatic, or about to be after the reserved pass) goes back to
+    // automatic (Home/End/F9 there), said once.
+    {
+        const int wp = int(ui::Hotkey::Waypoint), mk = int(ui::Hotkey::Menu);
+        const bool menuPicked = s.keys[mk] && !ui::reservedKey(s.keys[mk], nullptr);
+        if (s.keys[wp] && !menuPicked && s.keys[wp] == ui::autoHotkey(ui::Hotkey::Menu)) {
+            const std::string was = ui::keyName(s.keys[wp]);
+            s.keys[wp] = 0;
+            util::log("settings: %s = %s is the menu key; using %s instead", ui::hotkeyIniKey(ui::Hotkey::Waypoint), was.c_str(),
+                      ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)).c_str());
+            util::toast("%s: %s is the menu key, so it's %s now", ui::hotkeyLabel(ui::Hotkey::Waypoint), was.c_str(),
+                         ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)).c_str());
+        }
+    }
     // A key the emulator uses would do both (F7 is larp's first-person view since larp 4.3: issue #5): back to
     // automatic, said once. After every key is read, so the key named is the one in effect.
     for (int i = 0; i < int(ui::Hotkey::Count); ++i) {
@@ -113,7 +130,9 @@ void save() {
     ini.save(path(), "# Kerosene settings (written by the menu; safe to edit while the game is closed)\n"
                      "# Hotkeys (menu_key, clean_key, ghost_key, noclip_key, first_person_key, waypoint_key): F1-F12, Home, End, Page Up, Page Down, Delete,\n"
                      "# Num *, Num /, Num -, Num +, Scroll Lock, Pause, or auto (F7/F8/F9/F11/F5/F4; F6/F10/F9/F11/F5/F4 under darner;\n"
-                     "# F5/F8/F3/F11/F12/F4 under larp). Not the emulator's own keys: darner F1-F3/F7/F8, larp F6/F7/F9/F10 (and F2).\n");
+                     "# F4/F3/F1/F11/F12/Home under larp; F5/F8/Home/F11/F12/End under Nerr; F4/F2/Home/F11/End/F9 under MiniXS;\n"
+                     "# F4/F3/F2/F11/F12/Home under Vodka). Not the emulator's own keys: darner F1-F3/F7/F8, larp F2/F5-F10,\n"
+                     "# Nerr F1-F4/F6/F7/F9/F10, MiniXS F1/F3/F5-F8/F10/F12, Vodka F5-F10.\n");
 }
 
 int buildMenu() {
@@ -148,7 +167,7 @@ int buildMenu() {
         })
         .real("Text Vertical Nudge", &s.textNudge, -0.30f, 0.30f, 0.02f, "%+.2f", "Raise or lower text inside its rows if it sits off-centre on your setup.", persist)
         .toggle("Remember Mod Toggles", &s.rememberMods,
-                "When on, Player / Weapons / Vehicle switches (God Mode, Never Wanted, Infinite Ammo, Auto Repair, Indestructible...) come back the next time you start. Off: they always start off. Does not put those switches on Frequently Used.",
+                "When on, the switches you turn on come back the next time you start: Player / Weapons / Vehicle ones from settings.ini, every other page's from the Remembered page's list (Kerosene\\remembered.txt). Off: they always start off. Noclip, freecam and Menu Settings excepted. Does not put those switches on Frequently Used.",
                 [] {
                     save();
                     if (ui::settings.rememberMods) {
@@ -180,6 +199,7 @@ int buildMenu() {
             visuals::reset();
             npc::reset();
             if (ui::settings.rememberMods) player::savePrefs();  // keep them off next launch
+            ui::remembered::clearAll();  // and forget the remembered switches, so they don't come back either
             util::notify("All Kerosene effects off");
             addons::event(KEROSENE_EVENT_EFFECTS_OFF);
         })
@@ -258,8 +278,11 @@ int buildMenu() {
                     return ui::settings.keys[int(h)] ? name : name + " (auto)";
                 });
         }
-        m.action("Reset Hotkeys", "Back to automatic: F7 / F8 / F9 / F11 / F5 / F4 under VIctory, F6 / F10 / F9 / F11 / F5 / F4 under darner (it uses F7 and F8), "
-                 "F5 / F8 / F3 / F11 / F12 / F4 under larp (it uses F6, F7, F9 and F10).", [] {
+        m.action("Reset Hotkeys", "Back to automatic (menu / clean / ghost / noclip / first person / waypoint): "
+                 "F7 / F8 / F9 / F11 / F5 / F4 under VIctory, F6 / F10 / F9 / F11 / F5 / F4 under darner (it uses F7 and F8), "
+                 "F4 / F3 / F1 / F11 / F12 / Home under larp (it uses F5 to F10, F5 is its force on-foot key), "
+                 "F5 / F8 / Home / F11 / F12 / End under Nerr, F4 / F2 / Home / F11 / End / F9 under MiniXS, "
+                 "and F4 / F3 / F2 / F11 / F12 / Home under Vodka.", [] {
                 for (int& k : ui::settings.keys) k = 0;
                 save();
                 util::notify("Hotkeys reset: %s / %s / %s / %s / %s / %s", ui::keyName(ui::hotkey(ui::Hotkey::Menu)).c_str(),
@@ -270,8 +293,9 @@ int buildMenu() {
             })
             .info("Pad", "On a pad the menu opens with RB + d-pad left (R1 + left on PlayStation). Not changeable.",
                   [] { return std::string("RB + Left"); })
-            .info("Emulator", "The automatic keys depend on it: darner uses F1-F3, F7 and F8 for its own menus; larp F6 (mouse), "
-                  "F7 (first person), F9 and F10 (GIMZZY's build F2 too). Those keys can't be hotkeys.",
+            .info("Emulator", "The automatic keys depend on it: darner uses F1-F3, F7 and F8 for its own menus; larp F5 (force on foot), F6 (mouse), "
+                  "F7 (first person), F8 (camera auto-center), F9 and F10 (GIMZZY's build F2 too); Nerr F1-F4, F6, F7, F9 and F10; "
+                  "MiniXS F1, F3, F5-F8, F10 and F12; Vodka F5 to F10 (on foot, cursor, first person, camera, HUD, menu). Those keys can't be hotkeys.",
                   [] { return std::string(ui::layerName()); });
     };
 
@@ -309,7 +333,8 @@ int buildMenu() {
     };
 
     ui::get(about)
-        .info("Kerosene", "A story-mode menu for GTA VI under VIctory, built on the ViceHook SDK.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
+        .info("Kerosene", "A story-mode menu for GTA VI, built on the ViceHook SDK.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
+        .info("Kerosene-zh", "This fork (github.com/woq/Kerosene-zh): Simplified Chinese by default, Frequently Used, Remembered switches, and the Teleport to Waypoint hotkey, aligned with upstream 0.10.2.")
         .info("Target", "", [] { return std::string(KEROSENE_GAME_BUILD_STR); })
         .info("ViceHook", "Script hook, overlay and spawn calls: github.com/0x000NULL/vicehook (MIT).")
         .info("GTA VI NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
@@ -320,7 +345,24 @@ int buildMenu() {
         .info("No Ragdoll", "Holding against explosions, and the high-fall recovery: lemonteaau (github.com/lemonteaau), pull request #16.")
         .info("Take Off Everything", "The game's MetaPed removal routine behind it: arcalone (github.com/arcalone), issue #13.")
         .info("Addons", "The addon API, other plugins' pages under Addons: NaVAWU (github.com/NaVAWU), pull request #30.")
+        .info("Vodka and NPCs", "The Vodka port, Play as Nearest NPC, Saved Character Looks, Select Nearest Ped, Unlimited Focus and the "
+              "idea of Saved NPCs: woxa99 (github.com/woxa99), pull request #20.")
+        .info("Focus", "Refill Focus and the special-ability natives behind Unlimited Focus, checked in game: Gamen0ut (github.com/Gamen0ut), "
+              "pull request #56.")
+        .info("Fuel and No Key", "No Key Needed, Unlock (No Key), Refuel and Infinite Fuel: Gamen0ut, pull request #54, after "
+              "oakboat/gta6master and VISE (both MIT).")
+        .info("Criminal Profile", "The temperament score and its setter: lixiangwuxian (github.com/lixiangwuxian), pull request #35. "
+              "Irredeemable and the lock: Gamen0ut, pull request #55.")
+        .info("Relationship", "Set past the story's range, with a lock: Gamen0ut, pull request #57, after oakboat/gta6master (MIT).")
+        .info("Wanted and Money Locks", "The Wanted Level page, 6 stars, Lock Wanted Level, Lock Cash and Lock BuckMe: Gamen0ut, "
+              "pull request #58.")
+        .info("Reveal Map", "The game's one fog map, found in the running game: Kyuhl (github.com/Kyuhl), pull request #48.")
+        .info("Add Cash from $0", "Paying the character you control through the game's own transaction: the method from worldsmith by "
+              "worldsmithh and the worldsmith contributors (GPL-3.0-or-later), the 1.0.2.1 addresses found by woxa99. Kerosene's code is its own.")
         .info("Body Shape", "Body sliders, size, face, fit and bounce: the Modmee Character Editor by Modmee (github.com/Modmee), built on the research of KLVS and Z-ROX; body control names from SixNG by holdmysocks.")
+        .info("Hotkeys under larp", "The menu off larp's F5 and F8, and keys of their own for Nerr and MiniXS: Marek-Codex (github.com/Marek-Codex), pull request #49.")
+        .info("Vehicle Mods", "Live custom paint from the game's own paint catalog, and nitrous: Marek-Codex, pull request #23, after VISE by letilav0 (MIT).")
+        .info("SDL 3", "In the larp zip, for larp builds without one: the official SDL3.dll (zlib licence), libsdl.org.")
         .info("Offline Only", "Story mode only. Kerosene never touches online play.");
     return id;
 }

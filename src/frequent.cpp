@@ -80,7 +80,7 @@ void load() {
 }
 
 void note(int menu, const Item& it, bool dialog) {
-    if (dialog || menu < 0 || menu >= menuCount() || menu == g_menu) return;
+    if (dialog || menu < 0 || menu >= menuCount() || menu == g_menu || menu == remembered::menuId()) return;
     if (it.key.empty() || it.badge == Badge::NA) return;
     if (it.type != Type::Action) return;  // toggles: Remember Mod Toggles, never this page
     // "..." opens a text box; "Set/Add/Give/Apply ..." uses a value picked on the page (e.g. Set Cash).
@@ -108,7 +108,7 @@ int buildMenu() {
         if (g_list.empty())
             m.info("Nothing remembered yet",
                    "Use one-shot menu actions (Heal, Instant Repair...). Your ten most-used collect here. "
-                   "Switches like God Mode are remembered under Menu Settings > Remember Mod Toggles, not on this page.");
+                   "Switches like God Mode live on the Remembered page below, not on this page.");
         else {
             for (size_t i = 0; i < g_list.size(); ++i) {
                 const int idx = int(i);

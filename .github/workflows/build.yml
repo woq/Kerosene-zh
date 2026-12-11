@@ -28,7 +28,10 @@ jobs:
       - name: Validate locale files
         run: python tools/validate_locales.py
 
-      # Ship the same ViceHook the upstream 0.10.0 install zips use (larp-support / MIT).
+      - name: Check changelog (newest release)
+        run: python tools/check_changelog.py
+
+      # Ship the same ViceHook the upstream 0.10.2 install zips use (larp-support / MIT).
       # Building ViceHook here is brittle on runner VS version churn; take the tested binaries.
       - name: Fetch ViceHook from upstream Kerosene release
         shell: bash
@@ -36,7 +39,7 @@ jobs:
           set -euo pipefail
           mkdir -p build upstream-vh
           curl -fsSL -o upstream-vh/larp.zip \
-            "https://github.com/ACDevkit/Kerosene/releases/download/v0.10.0-alpha/Kerosene-0.10.0-alpha-larp.zip"
+            "https://github.com/ACDevkit/Kerosene/releases/download/v0.10.2-alpha/Kerosene-0.10.2-alpha-larp.zip"
           python - <<'PY'
           import zipfile
           from pathlib import Path
@@ -74,6 +77,7 @@ jobs:
           path: |
             dist/Kerosene-*-victory-darner.zip
             dist/Kerosene-*-larp.zip
+            dist/Kerosene-*-SHA256SUMS.txt
           if-no-files-found: error
 
       - name: Read version
@@ -97,39 +101,40 @@ jobs:
           TAG="${{ steps.ver.outputs.tag }}"
           VD="dist/Kerosene-${VER}-victory-darner.zip"
           LP="dist/Kerosene-${VER}-larp.zip"
-          test -f "$VD" && test -f "$LP"
+          SUMS="dist/Kerosene-${VER}-SHA256SUMS.txt"
+          test -f "$VD" && test -f "$LP" && test -f "$SUMS"
 
           NOTES=$(mktemp)
           {
             echo "## Kerosene-zh ${VER}"
             echo
-            echo "Community fork of [ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene): Simplified Chinese, **Frequently Used**, **Remember Mod Toggles**."
+            echo "Community fork of [ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene), aligned with upstream 0.10.2-alpha: Simplified Chinese by default, **Frequently Used**, **Remembered** switches, **Remember Mod Toggles**. Versions are separate: \`9.x.x-zh\`."
             echo
             echo "**Downloads**"
             echo "- \`Kerosene-${VER}-victory-darner.zip\` — VIctory, foxhound, Ocean Drive, darner"
             echo "- \`Kerosene-${VER}-larp.zip\` — larp (CNF), GIMZZY's build, larp-amd"
             echo
-            echo "Extract and run **\`install.bat\`**. Includes \`ViceHook.dll\` / larp loader from upstream [Kerosene 0.10.0-alpha](https://github.com/ACDevkit/Kerosene/releases/tag/v0.10.0-alpha) (ViceHook MIT, \`larp-support\`)."
+            echo "Extract and run **\`install.bat\`**. Includes \`ViceHook.dll\` / larp loader from upstream [Kerosene 0.10.2-alpha](https://github.com/ACDevkit/Kerosene/releases/tag/v0.10.2-alpha) (ViceHook MIT, \`larp-support\`). \`update.bat\` needs the attached \`Kerosene-${VER}-SHA256SUMS.txt\`."
             echo
             echo "### This fork"
             echo "- **常用 / Frequently Used** first on the main menu (ten single-step commands)"
-            echo "- **记忆功能开关 / Remember Mod Toggles** in Menu Settings"
+            echo "- **记忆 / Remembered** under it: the switches you turned on, restored next launch (**记忆功能开关 / Remember Mod Toggles**)"
             echo
             echo "Upstream site: [kerosene.gg](https://kerosene.gg). Full notes: [CHANGELOG.md](https://github.com/woq/Kerosene-zh/blob/main/CHANGELOG.md)."
           } > "$NOTES"
 
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$VD" "$LP" --repo "${{ github.repository }}" --clobber
+            gh release upload "$TAG" "$VD" "$LP" "$SUMS" --repo "${{ github.repository }}" --clobber
             gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file "$NOTES" --title "Kerosene-zh ${VER}"
           else
             if [[ "${{ github.ref }}" != refs/tags/* ]]; then
-              gh release create "$TAG" "$VD" "$LP" \
+              gh release create "$TAG" "$VD" "$LP" "$SUMS" \
                 --repo "${{ github.repository }}" \
                 --title "Kerosene-zh ${VER}" \
                 --notes-file "$NOTES" \
                 --target "${{ github.sha }}"
             else
-              gh release create "$TAG" "$VD" "$LP" \
+              gh release create "$TAG" "$VD" "$LP" "$SUMS" \
                 --repo "${{ github.repository }}" \
                 --title "Kerosene-zh ${VER}" \
                 --notes-file "$NOTES"
