@@ -129,9 +129,9 @@ void save() {
     addons::writeSettings(ini);
     ini.save(path(), "# Kerosene settings (written by the menu; safe to edit while the game is closed)\n"
                      "# Hotkeys (menu_key, clean_key, ghost_key, noclip_key, first_person_key, waypoint_key): F1-F12, Home, End, Page Up, Page Down, Delete,\n"
-                     "# Num *, Num /, Num -, Num +, Scroll Lock, Pause, or auto (F7/F8/F9/F11/F5/F4; F6/F10/F9/F11/F5/F4 under darner;\n"
-                     "# F4/F3/F1/F11/F12/Home under larp; F5/F8/Home/F11/F12/End under Nerr; F4/F2/Home/F11/End/F9 under MiniXS;\n"
-                     "# F4/F3/F2/F11/F12/Home under Vodka). Not the emulator's own keys: darner F1-F3/F7/F8, larp F2/F5-F10,\n"
+                     "# Num *, Num /, Num -, Num +, Num ., Scroll Lock, Pause, or auto (F7/F8/F9/F11/F5/Num .; F6/F10/F9/F11/F5/Num . under darner;\n"
+                     "# F4/F3/F1/F11/F12/Num . under larp; F5/F8/Home/F11/F12/Num . under Nerr; F4/F2/Home/F11/End/Num . under MiniXS;\n"
+                     "# F4/F3/F2/F11/F12/Num . under Vodka). Not the emulator's own keys: darner F1-F3/F7/F8, larp F2/F5-F10,\n"
                      "# Nerr F1-F4/F6/F7/F9/F10, MiniXS F1/F3/F5-F8/F10/F12, Vodka F5-F10.\n");
 }
 
@@ -234,7 +234,7 @@ int buildMenu() {
         for (int i = 0; i < int(ui::Hotkey::Count); ++i) {
             const ui::Hotkey h = ui::Hotkey(i);
             m.action(ui::hotkeyLabel(h),
-                     "Press this, then the key you want: F1-F12, Home, End, Page Up/Down, Delete, numpad * / - +, Scroll Lock "
+                     "Press this, then the key you want: F1-F12, Home, End, Page Up/Down, Delete, numpad * / - + ., Scroll Lock "
                      "or Pause. Esc cancels.",
                      [h] {
                          g_waiting = int(h);
@@ -279,10 +279,10 @@ int buildMenu() {
                 });
         }
         m.action("Reset Hotkeys", "Back to automatic (menu / clean / ghost / noclip / first person / waypoint): "
-                 "F7 / F8 / F9 / F11 / F5 / F4 under VIctory, F6 / F10 / F9 / F11 / F5 / F4 under darner (it uses F7 and F8), "
-                 "F4 / F3 / F1 / F11 / F12 / Home under larp (it uses F5 to F10, F5 is its force on-foot key), "
-                 "F5 / F8 / Home / F11 / F12 / End under Nerr, F4 / F2 / Home / F11 / End / F9 under MiniXS, "
-                 "and F4 / F3 / F2 / F11 / F12 / Home under Vodka.", [] {
+                 "F7 / F8 / F9 / F11 / F5 / Num . under VIctory, F6 / F10 / F9 / F11 / F5 / Num . under darner (it uses F7 and F8), "
+                 "F4 / F3 / F1 / F11 / F12 / Num . under larp (it uses F5 to F10, F5 is its force on-foot key), "
+                 "F5 / F8 / Home / F11 / F12 / Num . under Nerr, F4 / F2 / Home / F11 / End / Num . under MiniXS, "
+                 "and F4 / F3 / F2 / F11 / F12 / Num . under Vodka.", [] {
                 for (int& k : ui::settings.keys) k = 0;
                 save();
                 util::notify("Hotkeys reset: %s / %s / %s / %s / %s / %s", ui::keyName(ui::hotkey(ui::Hotkey::Menu)).c_str(),

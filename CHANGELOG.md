@@ -4,7 +4,20 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out. Kerosene-zh versions separately:
-major 9, minor.patch track the upstream base, `-zh` suffix (`9.10.2-zh` below).
+major 9, minor tracks the upstream minor, patch counts fork builds on that base, `-zh` suffix (`9.10.3-zh` below).
+
+## 9.10.3-zh (2026-12-11) — Kerosene-zh
+
+**Teleport to Waypoint now defaults to Num . on every layer.**
+
+Changed
+- **Teleport to Waypoint default key is now Num .** The numpad `.` left of the numpad Enter, the same on every
+  layer: no emulator uses it and the menu navigation doesn't either, so it ends the per-layer F-key shuffle
+  (F4 under VIctory/darner, Home/End/F9 on the larp families). `Num .` joins the pickable hotkeys
+  (`waypoint_key=Num .` in settings.ini); a saved `waypoint_key=F4` on a larp-family layer still migrates back to
+  automatic, now Num .. Keyboards without a numpad: bind it once in Menu Settings > Hotkeys.
+- **Fork patch numbers on one upstream base.** 9.10.3-zh is the second fork build on upstream 0.10.2 (9.10.2-zh was
+  the first): the patch counts fork builds, the minor tracks upstream's minor.
 
 ## 9.10.2-zh (2026-12-11) — Kerosene-zh
 

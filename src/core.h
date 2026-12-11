@@ -278,13 +278,13 @@ extern Settings settings;
 
 // Hotkeys, set in Menu Settings > Hotkeys or settings.ini (menu_key, clean_key, ghost_key, noclip_key, first_person_key,
 // waypoint_key: a key name such as F6, or auto). Automatic (Menu/Clean/Ghost/Noclip/FirstPerson/Waypoint):
-// F7/F8/F9/F11/F5/F4 under VIctory, F6/F10/F9/F11/F5/F4 under darner (which uses F1-F3, F7 and F8 itself), and under
-// larp F4/F3/F1/F11/F12/Home: larp's own F5 (force on-foot: W/S stop driving) and F8 (vehicle camera auto-center)
+// F7/F8/F9/F11/F5/Num . under VIctory, F6/F10/F9/F11/F5/Num . under darner (which uses F1-F3, F7 and F8 itself), and under
+// larp F4/F3/F1/F11/F12/Num .: larp's own F5 (force on-foot: W/S stop driving) and F8 (vehicle camera auto-center)
 // must never open this menu, or every opening flips them (upstream #43/#39, fixed in 0.10.2); its F6/F7/F9/F10 are
-// taken too (GIMZZY's build F2). Teleport to Waypoint is F4 only where the menu is not (VIctory/darner); on larp
-// families it is Home (End on Nerr, F9 on MiniXS), because upstream 0.10.2 puts the larp menu on F4. Vodka uses
+// taken too (GIMZZY's build F2). Teleport to Waypoint is Num . (the numpad '.' left of the numpad Enter) on every
+// layer: no layer uses it, and the menu navigation doesn't either. Vodka uses
 // F5-F10 (told apart from larp by vodka.exe, or vodka-launcher.exe beside an older larp.exe), so its automatic keys
-// are F4/F3/F2/F11/F12/Home. MiniXS (MiniXS.exe, in %LOCALAPPDATA%\larp\mods) also uses F1 (menu, with F10) and F3
+// are F4/F3/F2/F11/F12/Num .. MiniXS (MiniXS.exe, in %LOCALAPPDATA%\larp\mods) also uses F1 (menu, with F10) and F3
 // (performance panel), so those can't be hotkeys there. A key the emulator uses can't be a hotkey; an automatic key
 // that one you picked has moves to a spare one.
 enum class Hotkey : uint8_t { Menu, CleanMode, Ghost, Noclip, FirstPerson, Waypoint, Count };

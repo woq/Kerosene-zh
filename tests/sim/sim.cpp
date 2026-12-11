@@ -629,8 +629,8 @@ static int miniXSRun(const std::string& mode) {
         bool logged = false; for (auto& l : g_logs) logged = logged || l.find("menu_key = F1 is MiniXS's settings menu; using F4 instead") != std::string::npos;
         bool f5 = false; for (auto& l : g_logs) f5 = f5 || l.find("clean_key = F5 is MiniXS's force on-foot toggle") != std::string::npos;
         CHECK(logged && f5, "a saved F1 menu key and an F5 clean key go back to automatic (F4, F2), said in the log");
-        bool wp = false; for (auto& l : g_logs) wp = wp || l.find("waypoint_key = F4 is the menu key; using F9 instead") != std::string::npos;
-        CHECK(wp, "a saved F4 waypoint key goes back to automatic (F9)");
+        bool wp = false; for (auto& l : g_logs) wp = wp || l.find("waypoint_key = F4 is the menu key; using Num . instead") != std::string::npos;
+        CHECK(wp, "a saved F4 waypoint key goes back to automatic (Num .)");
     }
     for (int vk : {VK_F1, VK_F3, VK_F5, VK_F7, VK_F8, VK_F10, VK_F12}) {
         tap(vk); frames(5);
@@ -638,7 +638,7 @@ static int miniXSRun(const std::string& mode) {
     }
     tap(VK_F4); frames(5);
     CHECK(g_block & VH_BLOCK_KEYBOARD, "F4 opens it");
-    CHECK(ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)) == "F9", "Teleport to Waypoint is F9 under MiniXS (the menu took F4): %s", ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)).c_str());
+    CHECK(ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)) == "Num .", "Teleport to Waypoint is Num . under MiniXS: %s", ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)).c_str());
     printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }
@@ -671,7 +671,7 @@ static int nerrRun(const std::string& mode) {
     }
     tap(VK_F5); frames(5);
     CHECK(g_block & VH_BLOCK_KEYBOARD, "F5 opens it");
-    CHECK(ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)) == "End", "Teleport to Waypoint is End under Nerr: %s", ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)).c_str());
+    CHECK(ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)) == "Num .", "Teleport to Waypoint is Num . under Nerr: %s", ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)).c_str());
     printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }
@@ -708,7 +708,7 @@ static int larpRun(const std::string& mode) {
               "a saved F5 menu key goes back to automatic (F4), said in the log and a notification");
         CHECK(logged("clean_key = F8 is larp's vehicle camera auto-center; using F3 instead"), "a saved F8 clean key goes to F3");
         CHECK(logged("ghost_key = F7 is larp's first-person view; using F1 instead"), "a saved F7 key goes back too (F1)");
-        CHECK(logged("waypoint_key = F4 is the menu key; using Home instead"), "a saved F4 waypoint key (old zh builds) goes back to automatic (Home)");
+        CHECK(logged("waypoint_key = F4 is the menu key; using Num . instead"), "a saved F4 waypoint key (old zh builds) goes back to automatic (Num .)");
     }
     for (int vk : {VK_F5, VK_F7, VK_F8}) {
         tap(vk); frames(5);
@@ -716,7 +716,7 @@ static int larpRun(const std::string& mode) {
     }
     tap(VK_F4); frames(5);
     CHECK(g_block & VH_BLOCK_KEYBOARD, "F4 opens it");
-    CHECK(ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)) == "Home", "Teleport to Waypoint is Home under larp (the menu took F4): %s", ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)).c_str());
+    CHECK(ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)) == "Num .", "Teleport to Waypoint is Num . under larp: %s", ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)).c_str());
     FILE* f = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "r"); char line[256]; std::string menuLine;
     if (f) { while (fgets(line, sizeof line, f)) if (strncmp(line, "menu_key=", 9) == 0) menuLine = line; fclose(f); }
     (void)menuLine;
@@ -851,7 +851,7 @@ int main() {
     DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);  // issue #9: the host starts the plugin's scripts a second time
     frames(5);
     CHECK(!g_notes.empty() && g_notes[0].find("ready") != std::string::npos, "startup notification: %s", g_notes.empty() ? "-" : g_notes[0].c_str());
-    CHECK(ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)) == "F4", "Teleport to Waypoint is F4 under VIctory: %s", ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)).c_str());
+    CHECK(ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)) == "Num .", "Teleport to Waypoint is Num . under VIctory: %s", ui::keyName(ui::hotkey(ui::Hotkey::Waypoint)).c_str());
     { int readyNotes = 0, readyLogs = 0, listLogs = 0;
       for (auto& n : g_notes) readyNotes += n.find("ready") != std::string::npos;
       for (auto& l : g_logs) { readyLogs += l.find(" ready (game ") != std::string::npos; listLogs += l.find("vehicles.txt: ") != std::string::npos; }
