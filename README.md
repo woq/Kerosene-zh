@@ -1,4 +1,4 @@
-# Kerosene-zh (fork) · v9.10.3-zh
+# Kerosene-zh (fork) · v9.10.4-zh
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/eb4a60bf-39e7-4843-a749-6da4acd803c0" alt="Kerosene.gg" width="55%">
@@ -12,7 +12,7 @@
   <a href="https://www.youtube.com/watch?v=_8GTZNQ_laI"><b>▶ Watch the Kerosene 0.9.0 showcase</b></a>
 </p>
 
-A community fork of **[ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene)** focused on **Simplified Chinese**, a **Frequently Used** page, a **Remembered** page for the switches you turn on, and **Remember Mod Toggles**. Upstream remains the official project at [kerosene.gg](https://kerosene.gg). Versions here are separate (`9.10.3-zh`: major 9, minor tracks the upstream minor, patch counts fork builds on that base, `-zh` suffix), so they never collide with upstream's `0.10.x-alpha` tags.
+A community fork of **[ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene)** focused on **Simplified Chinese**, a **Frequently Used** page, a **Remembered** page for the switches you turn on, and **Remember Mod Toggles**. Upstream remains the official project at [kerosene.gg](https://kerosene.gg). Versions here are separate (`9.10.4-zh`: major 9, minor tracks the upstream minor, patch counts fork builds on that base, `-zh` suffix), so they never collide with upstream's `0.10.x-alpha` tags.
 
 A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under **VIctory**, **foxhound**,
 **darner**, **larp** (listed as CNF, including forks of it such as GIMZZY's build, **larp-amd**, **Nerr**, **MiniXS**, LarpCity and **bandaid**),
@@ -30,9 +30,9 @@ A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under *
 |---|---|---|
 | **默认简体中文** | 全新安装（`settings.ini` 无 `language`）默认 `zh-CN`；Menu Settings > Language 可切回 English (US) | `src/settings.cpp`、`src/i18n.cpp`、`src/core.h`（`Settings.language`） |
 | **常用 / Frequently Used** | 主菜单第一页；只记十个最常用的一次性动作（治疗、立即维修等；开关、多步流程、Set/Add/Give/Apply 类不记），点按直接执行，**Clear List** 两次确认清空 | `src/frequent.cpp`、`Kerosene\frequent.txt`；接入点 `src/ui.cpp`、`src/main.cpp` |
-| **记忆 / Remembered ＋ 记忆功能开关** | 主菜单第二页（常用下面）：列出当前打开的开关，选中即关闭，**Clear List** 全部关闭并忘记。所有开关翻转都记入 `Kerosene\remembered.txt`，开启「记忆功能开关」（默认开）后下次启动自动恢复（等玩家实体出现后才应用）；Player/Weapons/Vehicle 的开关状态另存 `settings.ini`（`player_*`、`weapons_*`、`spawn_*`、`vehicle_*`），两套去重不会反转；旧 prefs 首次自动迁入列表；「关闭全部效果」同时清空记忆。**不记忆**：Noclip、Detached Freecam、Ghost Observer、First Person、菜单设置页的开关 | `src/remembered.cpp`、`Kerosene\remembered.txt`；钩子在 `src/ui.cpp` 的 `adjust()`；`src/settings.cpp`、`player.cpp`、`weapons.cpp`、`vehicles.cpp` 的 prefs 存取 |
+| **记忆 / Remembered ＋ 记忆功能开关** | 主菜单第二页（常用下面）：列出记住的开关（开/关都显示），选中翻转；关掉不会立即清除，只是本次会话关着，**Clear List** 才是全部关闭并彻底忘记。列表总上限 15 条（最近打开的优先，超了淘汰最久没打开的）。打开过的开关记入 `Kerosene\remembered.txt`，开启「记忆功能开关」（默认开）后下次启动自动恢复（等玩家实体出现后才应用），退出前关掉的也一样恢复；Player/Weapons/Vehicle 的开关状态另存 `settings.ini`（`player_*`、`weapons_*`、`spawn_*`、`vehicle_*`），两套去重不会反转；旧 prefs 首次自动迁入列表；「关闭全部效果」同时清空记忆。**不记忆**：Noclip、Detached Freecam、Ghost Observer、First Person、菜单设置页的开关 | `src/remembered.cpp`、`Kerosene\remembered.txt`；钩子在 `src/ui.cpp` 的 `adjust()`；`src/settings.cpp`、`player.cpp`、`weapons.cpp`、`vehicles.cpp` 的 prefs 存取 |
 | **传送到导航点快捷键** | 功能未删：「Teleport & Bookmarks → Teleport to Waypoint」菜单项及 `bookmarks::waypoint()` 还在；fork 新增全局快捷键 `waypoint_key`（主循环直达）。键位：全层默认 **Num .**（小键盘 Enter 左边的 `.` 键，9.10.3-zh 起；各层都没占用、菜单导航也不用它，此前 VIctory/darner 默认 F4、larp 系默认 Home/End/F9）。旧存档带 `waypoint_key=F4` 的在 larp 系自动迁回「auto」(Num .) 并通知。想改回 F4 或其他键：Menu Settings > Hotkeys 把「Teleport to Waypoint」设为想要的键（冲突时原自动键自动挪位并提示），或直接改 `settings.ini` 的 `waypoint_key`。`Num .` 也可作为任意快捷键在 Hotkeys 页选取（写入 `waypoint_key=Num .` 等）；无小键盘的键盘请在 Hotkeys 里绑一次常用键 | `src/bookmarks.cpp`、`src/main.cpp`、`src/ui.cpp`（热键表）、`src/settings.cpp`（迁移/保存） |
-| **独立版本号 9.x.x-zh** | `9.10.3-zh` = 大版本号 9、minor 对齐上游基线 0.10、patch 数 fork 在该基线上的构建次数（9.10.2-zh 为第一个）、后缀 `zh`；tag `v9.10.3-zh` 不再与上游 `v0.10.x-alpha` 同名冲突；旧 zh 版 0.10.1~0.10.4-alpha 对应 9.0.0~9.0.3-zh（见 CHANGELOG） | `src/version.h`、`CHANGELOG.md` |
+| **独立版本号 9.x.x-zh** | `9.10.4-zh` = 大版本号 9、minor 对齐上游基线 0.10、patch 数 fork 在该基线上的构建次数（9.10.2-zh 为第一个）、后缀 `zh`；tag `v9.10.4-zh` 不再与上游 `v0.10.x-alpha` 同名冲突；旧 zh 版 0.10.1~0.10.4-alpha 对应 9.0.0~9.0.3-zh（见 CHANGELOG） | `src/version.h`、`CHANGELOG.md` |
 | **GitHub Actions 发布** | 从上游 0.10.2-alpha 包拉取 ViceHook/loader，跑 `release.bat` 打两个安装包＋`SHA256SUMS`（`update.bat` 需要），tag `v*` 或手动 publish 触发 Release；`build.bat`/`release.bat` 在 CI 下不暂停 | `.github/workflows/build.yml` |
 | **测试适配** | sim 默认场景预置 `language=en-US`（否则 fork 的默认中文会让英文标签导航全失效）；新增导航点键位与记忆记录断言，各层键位检查都在 sim 里 | `tests/sim/sim.cpp` |
 | **文档与翻译补充** | 本清单、CHANGELOG 的 9.10.2-zh 条目、`docs/FEATURES.md`/`docs/DEVELOPING.md` 中的 `frequent.txt`/`remembered.txt` 说明、本地化新增字符串（记忆页、记忆功能开关等）的 en-US/zh-CN 条目 | `README.md`、`CHANGELOG.md`、`docs/`、`data/locales/*.ini` |
@@ -224,10 +224,12 @@ it: run `install.bat` again after one. larp built from source (`target\release\l
 - **Languages:** English and Simplified Chinese (Menu Settings > Language), translated by [xuanwoa](https://github.com/xuanwoa)
 - **Frequently Used:** the first page on the main menu; your ten most-used one-shot actions, one click away,
   saved in `Kerosene\frequent.txt`. Switches and multi-step commands (Set Cash, text boxes) aren't kept here
-- **Remembered:** right under Frequently Used; the switches you turned on and left on, listed while they're on
-  (select one to switch it off). Recorded in `Kerosene\remembered.txt`; with **Remember Mod Toggles** (Menu
+- **Remembered:** right under Frequently Used; the switches you have turned on (on or off, select one to flip it).
+  Switching one off keeps it remembered - off is only for this session - and the list is capped at 15 total,
+  most recently used kept. Recorded in `Kerosene\remembered.txt`; with **Remember Mod Toggles** (Menu
   Settings, on by default) they come back on the next launch, as do the Player / Weapons / Vehicle switches kept
-  in `settings.ini`. Noclip, freecam, first person and Menu Settings switches aren't remembered
+  in `settings.ini`; **Clear List** is what forgets them for good. Noclip, freecam, first person and Menu
+  Settings switches aren't remembered
 - **Addons:** other people's pages in the menu. Drop an addon's `.asi` next to `Kerosene.asi` and it shows under
   **Addons**, switched on and off in Addon Settings, with every call guarded (see [Addons](#addons))
 - Custom themes (`themes\*.ini`), keyboard and Xbox / PlayStation pads

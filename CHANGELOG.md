@@ -4,7 +4,19 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out. Kerosene-zh versions separately:
-major 9, minor tracks the upstream minor, patch counts fork builds on that base, `-zh` suffix (`9.10.3-zh` below).
+major 9, minor tracks the upstream minor, patch counts fork builds on that base, `-zh` suffix (`9.10.4-zh` below).
+
+## 9.10.4-zh (2026-12-12) — Kerosene-zh
+
+**Remembered switches stay remembered when switched off, capped at 15.**
+
+Changed
+- **Switching a remembered switch off no longer forgets it.** The Remembered page's list is the switches you
+  commonly use: turning one off (there or on its own page) only turns it off for this session, and with
+  **Remember Mod Toggles** on it still comes back on the next launch. The list now has a total cap of **15**,
+  most recently turned on kept (re-turning one on refreshes it; the least recently used is dropped), so
+  keeping off switches cannot grow it without bound. The page lists every recorded switch with its current
+  On/Off state; **Clear List** (and Turn Everything Off) is what forgets them for good.
 
 ## 9.10.3-zh (2026-12-11) — Kerosene-zh
 

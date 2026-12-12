@@ -8,9 +8,9 @@
 #define KEROSENE_NAME           "Kerosene"
 #define KEROSENE_VERSION_MAJOR  9
 #define KEROSENE_VERSION_MINOR  10
-#define KEROSENE_VERSION_PATCH  3
+#define KEROSENE_VERSION_PATCH  4
 #define KEROSENE_VERSION_TAG    "zh"             // this fork: "zh"; upstream uses "alpha", "beta", ...
-#define KEROSENE_VERSION_STRING "9.10.3-zh"
+#define KEROSENE_VERSION_STRING "9.10.4-zh"
 
 // The one game build every address-free native id in this plugin was checked against.
 #define KEROSENE_GAME_BUILD     1794606036u      // Xbox Series 1.0.2.1 (game_scarlett_master.exe PE timestamp)

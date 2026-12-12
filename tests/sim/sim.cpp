@@ -875,7 +875,8 @@ int main() {
     int d = drawsThisFrame();
     CHECK(d > 50 && d < 900, "draw calls per frame with the menu open: %d", d);
 
-    // Kerosene-zh: flipping a switch records it in remembered.txt; flipping it back forgets it.
+    // Kerosene-zh: turning a switch on records it in remembered.txt; turning it back off KEEPS it there
+    // (it comes back next start), and the list is capped at 15 with the least recently used dropped.
     printf("== remembered switches (Kerosene-zh)\n");
     {
         auto rememberedHas = [](const char* needle) {
@@ -886,12 +887,65 @@ int main() {
             fclose(f);
             return found;
         };
+        auto rememberedCount = [] {
+            FILE* f = fopen((g_root + "mods/Kerosene/remembered.txt").c_str(), "r");
+            if (!f) return -1;
+            char line[512]; int n = 0;
+            while (fgets(line, sizeof line, f)) if (line[0] && line[0] != '#') ++n;
+            fclose(f);
+            return n;
+        };
+        auto flip = [](const char* label) {
+            CHECK(selectRow(label), "found %s", label);
+            tap(VK_RETURN); frames(3);
+        };
         CHECK(open("Player"), "opened Player for the remembered check");
         CHECK(selectRow("God Mode"), "found God Mode");
         tap(VK_RETURN); frames(3);
         CHECK(rememberedHas("|God Mode"), "God Mode on: recorded in remembered.txt");
         tap(VK_RETURN); frames(3);
-        CHECK(!rememberedHas("|God Mode"), "God Mode off again: forgotten from remembered.txt");
+        CHECK(rememberedHas("|God Mode"), "God Mode off again: still recorded in remembered.txt (kept, not cleared)");
+        // Fifteen more distinct switches on (Player page first): past the cap of 15 the least recently
+        // turned-on entry (God Mode, only turned off since) is the one dropped.
+        const char* playerSwitches[] = {"Never Wanted", "Unlimited Stamina", "Unlimited Focus", "No Ragdoll", "Invisible",
+                                        "Police Ignore You", "Everyone Ignores You", "Freeze Player"};
+        for (const char* label : playerSwitches) flip(label);
+        tap(VK_BACK); frames(3);
+        CHECK(open("Weapons"), "opened Weapons for the remembered cap check");
+        CHECK(open("Ammo"), "opened Ammo");
+        flip("Infinite Ammo");
+        flip("No Reload");
+        tap(VK_BACK); frames(3);
+        CHECK(open("Bullets & Gun Modes"), "opened Bullets & Gun Modes");
+        flip("Explosion Sound");  // defaults on: first flip turns it off...
+        flip("Explosion Sound");  // ...second turns it on, which is what records it
+        flip("One-Hit Kills");
+        tap(VK_BACK); frames(3);
+        tap(VK_BACK); frames(3);
+        CHECK(open("Vehicle Options"), "opened Vehicle Options");
+        flip("Auto Repair");
+        flip("Infinite Fuel");
+        flip("Indestructible");
+        CHECK(!rememberedHas("|God Mode"), "cap 15: least recently used switch (God Mode) dropped from remembered.txt");
+        CHECK(rememberedHas("|Indestructible"), "cap 15: most recently used switch kept in remembered.txt");
+        CHECK(rememberedCount() == 15, "remembered.txt capped at 15 switches (%d)", rememberedCount());
+        // Switch them all back off for the checks that follow (off keeps the entries; later checks read state).
+        flip("Indestructible");
+        flip("Infinite Fuel");
+        flip("Auto Repair");
+        tap(VK_BACK); frames(3);
+        CHECK(open("Weapons"), "back in Weapons to switch off");
+        CHECK(open("Bullets & Gun Modes"), "back in Bullets & Gun Modes");
+        flip("One-Hit Kills");
+        flip("Explosion Sound");
+        tap(VK_BACK); frames(3);
+        CHECK(open("Ammo"), "back in Ammo");
+        flip("No Reload");
+        flip("Infinite Ammo");
+        tap(VK_BACK); frames(3);
+        tap(VK_BACK); frames(3);
+        CHECK(open("Player"), "back in Player to switch off");
+        for (const char* label : playerSwitches) flip(label);
         tap(VK_BACK); frames(3);
     }
 

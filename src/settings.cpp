@@ -167,7 +167,7 @@ int buildMenu() {
         })
         .real("Text Vertical Nudge", &s.textNudge, -0.30f, 0.30f, 0.02f, "%+.2f", "Raise or lower text inside its rows if it sits off-centre on your setup.", persist)
         .toggle("Remember Mod Toggles", &s.rememberMods,
-                "When on, the switches you turn on come back the next time you start: Player / Weapons / Vehicle ones from settings.ini, every other page's from the Remembered page's list (Kerosene\\remembered.txt). Off: they always start off. Noclip, freecam and Menu Settings excepted. Does not put those switches on Frequently Used.",
+                "When on, the switches you turn on come back the next time you start: Player / Weapons / Vehicle ones from settings.ini, every other page's from the Remembered page's list (Kerosene\\remembered.txt, up to 15 most recently used). Turning a switch off keeps it in that list, so it still comes back next start; Clear List on the Remembered page forgets them for good. Off: they always start off. Noclip, freecam and Menu Settings excepted. Does not put those switches on Frequently Used.",
                 [] {
                     save();
                     if (ui::settings.rememberMods) {
