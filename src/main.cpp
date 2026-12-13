@@ -44,7 +44,7 @@ void buildMenus() {
     ui::get(pedM).link("Animations", animsM, "Every scenario animation in the game, on you or the peds around you.");
     ui::get(home)
         .link("Frequently Used", frequentM, "Your ten most-used one-shot actions, ready in one click.")
-        .link("Remembered", rememberedM, "The switches you turn on, remembered for the next start (up to 15, most recently used kept). Select one to switch it on or off; off still comes back next start.")
+        .link("Remembered", rememberedM, "The switches you turn on or off, most recently used first (up to 15). Select one to flip it: left on, it comes back next start; left off, it stays listed here and stays off (with Remember Mod Toggles on).")
         .link("Player", playerM, "God mode, No Ragdoll, Run Speed up to 5x, noclip, first person, invisibility, wanted level up to 6 stars, cash and bank, Criminal Profile, Relationship, vitals.")
         .link("Weapons", weaponsM, "Every weapon by name, loadouts, infinite ammo, explosive rounds and gun modes.")
         .link("Vehicle Spawner", spawner, "Every vehicle in the game by category, police, coast guard, military and taxi versions, no trackers, spawn inside, despawn previous, placement.")

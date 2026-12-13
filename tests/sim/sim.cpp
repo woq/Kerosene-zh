@@ -875,8 +875,9 @@ int main() {
     int d = drawsThisFrame();
     CHECK(d > 50 && d < 900, "draw calls per frame with the menu open: %d", d);
 
-    // Kerosene-zh: turning a switch on records it in remembered.txt; turning it back off KEEPS it there
-    // (it comes back next start), and the list is capped at 15 with the least recently used dropped.
+    // Kerosene-zh: flipping a switch records it in remembered.txt with its state, most recently used
+    // first; turning it back off keeps it listed, marked off, so it stays off next start. On and off
+    // share the cap of 15: past it the least recently used entry disappears.
     printf("== remembered switches (Kerosene-zh)\n");
     {
         auto rememberedHas = [](const char* needle) {
@@ -895,6 +896,14 @@ int main() {
             fclose(f);
             return n;
         };
+        auto rememberedFirst = [] {
+            FILE* f = fopen((g_root + "mods/Kerosene/remembered.txt").c_str(), "r");
+            if (!f) return std::string();
+            char line[512]; std::string first;
+            while (fgets(line, sizeof line, f)) if (line[0] && line[0] != '#') { first = line; break; }
+            fclose(f);
+            return first;
+        };
         auto flip = [](const char* label) {
             CHECK(selectRow(label), "found %s", label);
             tap(VK_RETURN); frames(3);
@@ -902,11 +911,11 @@ int main() {
         CHECK(open("Player"), "opened Player for the remembered check");
         CHECK(selectRow("God Mode"), "found God Mode");
         tap(VK_RETURN); frames(3);
-        CHECK(rememberedHas("|God Mode"), "God Mode on: recorded in remembered.txt");
+        CHECK(rememberedHas("|God Mode|1"), "God Mode on: recorded in remembered.txt, marked on");
         tap(VK_RETURN); frames(3);
-        CHECK(rememberedHas("|God Mode"), "God Mode off again: still recorded in remembered.txt (kept, not cleared)");
-        // Fifteen more distinct switches on (Player page first): past the cap of 15 the least recently
-        // turned-on entry (God Mode, only turned off since) is the one dropped.
+        CHECK(rememberedHas("|God Mode|0"), "God Mode off again: still listed in remembered.txt, marked off (stays off next start)");
+        // Fifteen more distinct switches on (Player page first): with God Mode and the seeded entries
+        // past the cap of 15, the least recently used (God Mode, flipped off first) disappears.
         const char* playerSwitches[] = {"Never Wanted", "Unlimited Stamina", "Unlimited Focus", "No Ragdoll", "Invisible",
                                         "Police Ignore You", "Everyone Ignores You", "Freeze Player"};
         for (const char* label : playerSwitches) flip(label);
@@ -926,10 +935,25 @@ int main() {
         flip("Auto Repair");
         flip("Infinite Fuel");
         flip("Indestructible");
-        CHECK(!rememberedHas("|God Mode"), "cap 15: least recently used switch (God Mode) dropped from remembered.txt");
-        CHECK(rememberedHas("|Indestructible"), "cap 15: most recently used switch kept in remembered.txt");
+        CHECK(!rememberedHas("|God Mode"), "cap 15: least recently used switch (God Mode) disappeared from remembered.txt");
+        CHECK(rememberedHas("|Indestructible|1"), "most recently used switch kept in remembered.txt, marked on");
         CHECK(rememberedCount() == 15, "remembered.txt capped at 15 switches (%d)", rememberedCount());
-        // Switch them all back off for the checks that follow (off keeps the entries; later checks read state).
+        CHECK(rememberedFirst().find("|Indestructible|1") != std::string::npos, "remembered.txt is most recently used first: %s", rememberedFirst().c_str());
+        // One more distinct switch on (God Mode again, evicted above): it becomes the most recent, and
+        // past the cap the least recently used here (Never Wanted, flipped on first above) disappears.
+        tap(VK_BACK); frames(3);
+        CHECK(open("Player"), "opened Player for the remembered reorder check");
+        flip("God Mode");
+        CHECK(rememberedHas("|God Mode|1"), "God Mode on again: recorded in remembered.txt again, marked on");
+        CHECK(rememberedFirst().find("|God Mode|1") != std::string::npos, "most recently used first: God Mode heads remembered.txt (%s)", rememberedFirst().c_str());
+        CHECK(!rememberedHas("|Never Wanted"), "cap 15: least recently used switch (Never Wanted) disappeared from remembered.txt");
+        CHECK(rememberedCount() == 15, "remembered.txt still capped at 15 switches (%d)", rememberedCount());
+        flip("God Mode");  // back off: still listed, marked off (and the state later checks read is off)
+        CHECK(rememberedHas("|God Mode|0"), "God Mode off again: still listed in remembered.txt, marked off");
+        CHECK(rememberedFirst().find("|God Mode|0") != std::string::npos, "most recently used first even off: God Mode heads remembered.txt (%s)", rememberedFirst().c_str());
+        tap(VK_BACK); frames(3);
+        CHECK(open("Vehicle Options"), "back in Vehicle Options to switch off");
+        // Switch them all back off for the checks that follow (off keeps the entries, marked off; later checks read state).
         flip("Indestructible");
         flip("Infinite Fuel");
         flip("Auto Repair");

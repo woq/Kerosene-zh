@@ -4,7 +4,25 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out. Kerosene-zh versions separately:
-major 9, minor tracks the upstream minor, patch counts fork builds on that base, `-zh` suffix (`9.10.4-zh` below).
+major 9, minor tracks the upstream minor, patch counts fork builds on that base, `-zh` suffix (`9.10.5-zh` below).
+
+## 9.10.5-zh (2026-12-13) — Kerosene-zh
+
+**Off stays listed, marked off, and stays off; most recently used first, capped at 15.**
+
+Changed
+- **Only what was left on comes back.** Reverses the 9.10.4 behaviour above: turning a switch off (on its
+  own page or on the Remembered page) keeps its entry in `remembered.txt`, marked off, so the page still
+  lists it - but with **Remember Mod Toggles** on it no longer comes back on the next launch (the Player /
+  Weapons / Vehicle prefs save it off too). Turn it on again and it comes back next launch too.
+  **Clear List** still switches them all off and forgets them at once.
+- **Most recently used first, capped at 15.** The Remembered page and `remembered.txt` list on and off
+  entries together, newest first; flipping a switch either way moves it to the front, and past the cap of
+  15 the least recently used entry disappears. The launch restore no longer reshuffles the order. An old
+  `remembered.txt` (oldest first, no on/off field) is re-sorted on first load, with the prefs-backed pages'
+  entries marked from `settings.ini` (off stays listed and off) and the rest assumed on.
+- **Unload Kerosene now forgets the remembered switches too** (and saves the prefs off), like Turn
+  Everything Off: what it switched off does not come back on the next restart or plugin reload.
 
 ## 9.10.4-zh (2026-12-12) — Kerosene-zh
 

@@ -321,10 +321,10 @@ void load();                                      // read frequent.txt after all
 void note(int menu, const Item& it, bool dialog); // count a use; dialog: its fn opened a text box / another page
 }  // namespace frequent
 
-// Remembered switches (src/remembered.cpp): switches the user turned on, on the page under Frequently Used. Every
-// toggle turned on is recorded in Kerosene\remembered.txt (capped at 15, most recently used kept) and, with
-// Remember Mod Toggles on, restored on the next start. Turning one off keeps it recorded (off for this session
-// only); only Clear List / Turn Everything Off forgets it.
+// Remembered switches (src/remembered.cpp): switches the user turned on or off, on the page under Frequently
+// Used. Every toggle flip is recorded in Kerosene\remembered.txt with its on/off state (capped at 15, most
+// recently used first, least recently used dropped past the cap) and, with Remember Mod Toggles on, the ones
+// left on are restored on the next start. Turning one off keeps it listed, marked off, so it stays off.
 namespace remembered {
 int buildMenu();                                  // create the page (under Frequently Used), return its id
 int menuId();                                     // that page's id (so its own rows are never recorded/counted)
@@ -332,7 +332,7 @@ void load();                                      // read remembered.txt after a
 void applyOnLaunch();                             // queue switching the recorded options back on (Remember Mod Toggles only)
 void tick();                                      // do that queueing once the player ped exists (called every frame)
 void clearAll();                                  // forget every recorded switch (Turn Everything Off)
-void noteToggle(int menu, const std::string& key, bool on);  // record a switch change: on -> remembered, off -> kept
+void noteToggle(int menu, const std::string& key, bool on);  // record a switch change with its new state (on or off, listed)
 }  // namespace remembered
 }  // namespace ui
 

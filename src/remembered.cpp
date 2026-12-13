@@ -2,28 +2,36 @@
 // Frequently Used remembers one-shot commands; this page remembers the switches (options) the user turned on.
 // Every toggle turned on anywhere in the menu is recorded here (Kerosene\remembered.txt); with Menu Settings >
 // Remember Mod Toggles on, the recorded switches are switched back on at the next start (once the player exists).
-// Turning a recorded switch off does NOT forget it: these are the user's commonly used switches, so off only
-// turns it off for this session - Clear List (or Turn Everything Off) is what forgets them for good. The list
-// is capped (kMax, least recently turned on dropped first), so keeping off switches cannot grow it without
-// bound. This page lists every recorded switch, on or off - select one to flip it. Player / Weapons / Vehicle
-// prefs still live in settings.ini as before (they migrate into this list once); a recorded switch that is
-// already on is never flipped again, so the two never fight. Noclip, freecam, first person and Menu Settings'
-// own switches are transient or already persisted, so they are not recorded.
+// Turning a recorded switch off keeps its entry, marked off: the page still lists it (select it to flip it
+// back on), the list is just the switches that were turned on or off here, newest first, capped at kMax with
+// the least recently used dropped from the back past it. Only entries left on are switched back on at the next
+// start; entries left off stay off (turn one on again and it is back on for the next start too).
+// Player / Weapons / Vehicle prefs still live in settings.ini as before (they migrate into this list once);
+// a recorded switch that is already on is never flipped again, so the two never fight. Noclip, freecam, first
+// person and Menu Settings' own switches are transient or already persisted, so they are not recorded.
 #include "kerosene.h"
+
+#include <algorithm>
 
 namespace ui {
 namespace remembered {
 namespace {
-constexpr size_t kMax = 15;  // total cap: off switches stay recorded, so this bounds the list (LRU dropped)
+constexpr size_t kMax = 15;  // total cap, most recently turned on kept (the back is dropped past it)
+constexpr const char* kPrefsTitles[] = {"Player", "Weapons", "Vehicle Spawner", "Vehicle Options"};  // pages whose
+                                                                                                   // switches settings.ini prefs record
 struct Entry {
     int menu = -1;
     std::string title;  // source menu title: finds the page again if menu ids ever change
     std::string key;    // source row label, before translation
+    bool on = true;     // left on (comes back next start) or left off (stays listed, stays off)
 };
 std::vector<Entry> g_list;
 int g_menu = -1;
 double g_clearArmed = 0;
 bool g_pending = false;  // recorded switches waiting to be switched back on (see tick)
+bool g_restoring = false;  // noteToggle stays out while tick() switches recorded switches back on and while
+                           // Clear List switches them off: those flips are not uses, so they neither reorder
+                           // the list nor record entries
 
 std::wstring path() { return util::dataDir() + L"remembered.txt"; }
 
@@ -46,12 +54,11 @@ bool excludedKey(const std::string& key) {
 }
 
 void save() {
-    std::string out = "# Kerosene-zh remembered switches: menu-id|menu title|English row label.\n"
-                      "# Switches you turned on (up to 15, most recently used kept); with Remember Mod Toggles on they\n"
-                      "# come back next start, even if you switched one off before quitting.\n"
-                      "# Remove a line to forget that switch.\n";
+    std::string out = "# Kerosene-zh remembered switches: menu-id|menu title|English row label|on or off (1 or 0).\n"
+                      "# Switches turned on or off here (up to 15, most recently used first); with Remember Mod Toggles on,\n"
+                      "# only the ones marked on (1) come back next start. Remove a line to forget that switch.\n";
     for (const Entry& e : g_list)
-        out += util::fmt("%d|%s|%s\n", e.menu, e.title.c_str(), e.key.c_str());
+        out += util::fmt("%d|%s|%s|%d\n", e.menu, e.title.c_str(), e.key.c_str(), e.on ? 1 : 0);
     if (!util::writeFile(path(), out)) util::notify("Couldn't save remembered.txt");
 }
 
@@ -83,27 +90,42 @@ bool usable(int menu, const std::string& key) {
     return it && it->badge != Badge::NA;
 }
 
-// True when the list changed (so the caller saves): a new switch, or an existing one turned back on, which
-// moves to the back as most recently used. The front (least recently turned on) is dropped past kMax.
-bool addEntry(int menu, std::string key) {
+// The list is most recently used first (front = last switch flipped here), on and off entries together,
+// capped at kMax: past the cap the back (least recently used) is dropped - that is how entries disappear.
+// True when the list changed (so the caller saves). A switch turned off that was never recorded (on by
+// default or by the prefs) gets an off entry, so the page lists it and tick() leaves it off. A switch can
+// be bound on two pages sharing one bool (Never Wanted): every copy takes the new state, and the front-most
+// copy is the one that moves to the front.
+bool noteEntry(int menu, const std::string& key, bool on) {
+    const Item* target = findItem(menu, key);
+    bool* slot = target ? target->b : nullptr;
+    int first = -1;
+    bool changed = false;
     for (size_t i = 0; i < g_list.size(); ++i) {
-        if (g_list[i].menu != menu || g_list[i].key != key) continue;
-        if (i + 1 == g_list.size()) return false;  // already the most recent
-        Entry e = g_list[i];
-        g_list.erase(g_list.begin() + int(i));
-        g_list.push_back(std::move(e));
+        const Entry& e = g_list[i];
+        const Item* it = (e.menu == menu && e.key == key) ? target : findItem(e.menu, e.key);
+        if (!((e.menu == menu && e.key == key) || (slot && it && it->b == slot))) continue;
+        if (first < 0) first = int(i);
+        if (g_list[i].on != on) { g_list[i].on = on; changed = true; }
+    }
+    if (first < 0) {
+        g_list.insert(g_list.begin(), Entry{menu, get(menu).title, key, on});
+        while (g_list.size() > kMax) g_list.pop_back();
         return true;
     }
-    g_list.push_back({menu, get(menu).title, std::move(key)});
-    while (g_list.size() > kMax) g_list.erase(g_list.begin());
-    return true;
+    if (first > 0) {
+        Entry e = g_list[first];
+        g_list.erase(g_list.begin() + first);
+        g_list.insert(g_list.begin(), std::move(e));
+        changed = true;
+    }
+    return changed;
 }
 
 // One-time migration: switches already on from the old settings.ini prefs (Player / Weapons / Vehicle) join the
 // list, so this page is not empty on the first start after upgrading even though God Mode & co. came back.
 void seed() {
-    static const char* const kTitles[] = {"Player", "Weapons", "Vehicle Spawner", "Vehicle Options"};
-    for (const char* t : kTitles) {
+    for (const char* t : kPrefsTitles) {
         const int id = findMenu(-1, t);
         if (id < 0) continue;
         populate(id);
@@ -112,7 +134,7 @@ void seed() {
         for (const Item& row : get(id).items)
             if (row.type == Type::Toggle && row.b && *row.b && row.badge != Badge::NA && !excludedKey(row.key))
                 on.push_back(row.key);
-        for (const std::string& k : on) addEntry(id, k);
+        for (const std::string& k : on) noteEntry(id, k, true);
     }
 }
 }  // namespace
@@ -121,29 +143,55 @@ int menuId() { return g_menu; }
 
 void load() {
     g_list.clear();
+    std::vector<Entry> fileOrder;  // the entries as written, before they are put most recently used first
+    bool newestFirst = false;  // the header save() writes now ("most recently used first"); files without it
+                               // are the old oldest-first layout and are reversed (and rewritten) below
     for (const std::string& raw : util::readLines(path())) {
         const std::string line = util::trim(raw);
-        if (line.empty() || line[0] == '#') continue;
+        if (line.empty()) continue;
+        if (line[0] == '#') {
+            if (line.find("recently used first") != std::string::npos ||  // this layout, and the brief
+                line.find("recently turned on first") != std::string::npos) newestFirst = true;  // forget-on-off one
+            continue;
+        }
         const std::vector<std::string> p = util::split(line, '|');
         if (p.size() < 3) continue;
         const int id = findMenu(atoi(p[0].c_str()), clean(p[1]));
         const std::string key = clean(p[2]);
         if (id < 0 || key.empty() || !usable(id, key)) continue;  // a page/switch removed from this build
-        addEntry(id, key);
+        // The on/off field: written by save() now; an old file has none (the old layout kept a switch recorded
+        // after it was switched off, so its last state is only in the prefs for the prefs-backed pages -
+        // loadPrefs has already set those bools - and assumed on elsewhere).
+        bool on = true;
+        if (p.size() >= 4) on = clean(p[3]) != "0";
+        else {
+            bool prefsPage = false;
+            for (const char* t : kPrefsTitles) if (get(id).title == t) prefsPage = true;
+            if (prefsPage) {
+                const Item* it = findItem(id, key);
+                on = it && it->b && *it->b;
+            }
+        }
+        fileOrder.push_back({id, get(id).title, key, on});
+    }
+    if (!newestFirst) std::reverse(fileOrder.begin(), fileOrder.end());  // old file: least recently used first
+    for (const Entry& e : fileOrder) {  // first occurrence wins (the most recently used copy of a duplicate)
+        bool dup = false;
+        for (const Entry& kept : g_list) if (kept.menu == e.menu && kept.key == e.key) { dup = true; break; }
+        if (!dup && g_list.size() < kMax) g_list.push_back(e);
     }
     if (g_list.empty()) {
         seed();
         if (!g_list.empty()) save();
-    }
+    } else if (!newestFirst) save();  // rewrite a migrated file most recently used first (with on/off), once
     util::log("remembered: %zu switches remembered", g_list.size());
 }
 
 void noteToggle(int menu, const std::string& key, bool on) {
     if (menu < 0 || menu >= menuCount() || menu == g_menu || key.empty()) return;
     if (excludedMenu(get(menu).title) || excludedKey(key)) return;
-    if (!on) return;  // off keeps the entry: a commonly used switch only turned off for now still comes
-                      // back next start (with Remember Mod Toggles on). Clear List forgets for good.
-    if (addEntry(menu, key)) save();
+    if (g_restoring) return;  // the launch restore flipping a switch on is not a use: the order stays as loaded
+    if (noteEntry(menu, key, on)) save();  // on or off: listed most recently used first, state recorded
 }
 
 void clearAll() {
@@ -162,15 +210,17 @@ void tick() {
     if (!game::me().valid()) return;
     g_pending = false;
     if (!ui::settings.rememberMods || g_list.empty()) return;
-    const std::vector<Entry> entries = g_list;  // flipping a switch on records it again (moves it to most
-                                                // recent in g_list); iterating the copy keeps that harmless
+    const std::vector<Entry> entries = g_list;  // most recently used first, the order they come back in
+    g_restoring = true;  // these flips must not reorder entries or change their recorded state
     int restored = 0;
     for (const Entry& e : entries) {
+        if (!e.on) continue;  // left off at quit: listed, but stays off - only what was left on comes back
         Item* it = findItem(e.menu, e.key);
         if (!it || !it->b || *it->b) continue;  // already on (settings.ini prefs): never flip it back off
         bool* slot = it->b;
         if (runToggle(e.menu, e.key) && *slot) ++restored;
     }
+    g_restoring = false;
     if (restored > 0) util::log("remembered: %d switches restored", restored);
 }
 
@@ -185,7 +235,7 @@ int buildMenu() {
         std::vector<bool*> seen;  // one switch can be bound on two pages (Never Wanted): list it once
         for (const Entry& e : g_list) {
             Item* it = findItem(e.menu, e.key);
-            if (!it || !it->b) continue;  // every recorded switch, on or off: off stays listed (and recorded)
+            if (!it || !it->b) continue;  // g_list is most recently used first, on and off together, so the rows are too
             bool dup = false;
             for (bool* s : seen) if (s == it->b) dup = true;
             if (dup) continue;
@@ -193,14 +243,13 @@ int buildMenu() {
             rows.push_back({e.menu, e.key});
         }
         if (rows.empty())
-            m.info("No remembered switches yet", "Switches you turn on collect here (up to 15, most recently used kept), and with Menu Settings > Remember Mod Toggles on, "
-                                                  "come back on the next start - even if you switch one off before quitting. Switching one off here only turns it off for now; "
-                                                  "Clear List is what forgets them. Noclip, freecam, first person and Menu Settings switches aren't remembered.");
+            m.info("No remembered switches yet", "Switches you turn on or off collect here (up to 15, most recently used first), on or off. With Menu Settings > Remember Mod Toggles on, "
+                                                  "the ones left on come back on the next start; the ones left off stay listed here and stay off. Noclip, freecam, first person and Menu Settings switches aren't remembered.");
         else {
             for (const Row& r : rows) {
                 const int menu = r.menu;
                 const std::string key = r.key;
-                m.action(key, "Select to switch it on or off. Switching it off keeps it remembered for the next start.", [menu, key] {
+                m.action(key, "Select to switch it on or off. Left off, it stays listed here and stays off next start.", [menu, key] {
                         if (!runToggle(menu, key)) util::notify("That switch is not available any more");
                         refresh();
                     }).val([menu, key] {
@@ -216,10 +265,12 @@ int buildMenu() {
             const std::vector<Entry> entries = g_list;
             g_list.clear();
             save();
+            g_restoring = true;  // switching them off must not record off entries back into the cleared list
             for (const Entry& e : entries) {
                 Item* it = findItem(e.menu, e.key);
-                if (it && it->b && *it->b) runToggle(e.menu, e.key);  // switching off keeps entries, so the cleared list stays cleared
+                if (it && it->b && *it->b) runToggle(e.menu, e.key);
             }
+            g_restoring = false;
             if (ui::settings.rememberMods) {  // keep the settings.ini prefs in step: off now, off next launch
                 player::savePrefs();
                 weapons::savePrefs();
