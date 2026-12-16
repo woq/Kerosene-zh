@@ -1916,7 +1916,7 @@ void adjust(Item& it, int dir, int menu = -1) {
         auto action = it.fn;  // a copy: an onChange that refreshes the page (Show Rejected Models) replaces this item
         action();
     }
-    // Switches are prefs (Remembered page / Remember Mod Toggles), never Frequently Used. The slot still points at
+    // Switches go to the Remembered page's list, never Frequently Used. The slot still points at
     // the feature's own bool, so the new state reads correctly even if fn rebuilt the page.
     if (toggle && changed && menu >= 0 && slot) remembered::noteToggle(menu, key, *slot);
     if (changed && remembered) remember::changed();  // written within a second (any other change is found by polling)

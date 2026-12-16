@@ -925,30 +925,28 @@ int buildSpawner() {
     };
 
     ui::get(id).rebuild = [](ui::Menu& m) {
-        auto persist = [] { if (ui::settings.rememberMods) savePrefs(); };
         m.toggle("Spawn Inside", &g_spawnInside, "Seat you in the driver's seat as soon as it spawns. Off: it appears in the "
-                 "nearest clear spot in front of you.", persist)
+                 "nearest clear spot in front of you.")
             .toggle("Despawn Previous", &g_despawnPrev, "One spawned vehicle at a time: the one you spawned before is deleted "
                     "before the next one appears. Sitting in it, it's held still while the new one appears beside it, you're "
                     "moved into the new one and the old one goes at once. Off: they stay, each in its own clear spot, up to the "
-                    "Spawn Limit.", persist)
+                    "Spawn Limit.")
             .list("Placement", &g_place, {"Beside You", "On the Road"},
                   "Where a new vehicle goes. Beside You: the nearest clear spot ahead of you, then beside and behind, like a "
                   "car park. On the Road (EXP): lined up on the nearest road, facing the traffic, using the game's own road "
-                  "nodes; beside you when there's no clear road spot. Every spot is checked against the vehicles around it.",
-                  persist)
+                  "nodes; beside you when there's no clear road spot. Every spot is checked against the vehicles around it.")
             .toggle(i18n::tr("No Trackers"), &vtrackers::enabled(), i18n::tr("Every vehicle you spawn comes without "
                     "a tracker, the factory part most police, military and expensive cars have: it's taken off with "
                     "the game's own remove call and checked again. If it won't come off, a plain spawn gets a "
                     "tracker-free preset (paint and trim can differ); a police version keeps its look. Vehicle "
-                    "Modifications > Remove Tracker does it for the car you're in."), persist)
+                    "Modifications > Remove Tracker does it for the car you're in."))
             .saveAs("No Trackers")
             .toggle("No Key Needed", &vnokey::enabled(), "Every vehicle you spawn starts without the Key Cloner, at any point "
                     "in the story: no \"Clone Key\", the engine starts. Kerosene unlocks it and clears its immobilizer as it "
-                    "appears (and again 1 s and 4 s later). Vehicle > Fuel & Keys > Unlock (No Key) does it for the car you're in.", persist)
+                    "appears (and again 1 s and 4 s later). Vehicle > Fuel & Keys > Unlock (No Key) does it for the car you're in.")
             .integer("Spawn Limit", &g_limit, 2, 50, 1, "%d", "With Despawn Previous off: the most spawned vehicles kept. "
-                     "Spawning one more deletes the oldest (never the one you're in).", persist)
-            .action("Delete Last Spawned", "Remove the last vehicle you spawned.", [persist] { deleteVehicleJob(g_last, g_lastName); persist(); })
+                     "Spawning one more deletes the oldest (never the one you're in).")
+            .action("Delete Last Spawned", "Remove the last vehicle you spawned.", [] { deleteVehicleJob(g_last, g_lastName); })
             .val([] { return game::exists(g_last) ? g_lastName : std::string(); })
             .action("Delete All Spawned", "Remove every vehicle this spawner made that's still in the world.", [] { deleteAllSpawned(); })
             .val([] { return g_spawned.empty() ? std::string() : util::fmt("%zu", g_spawned.size()); })
@@ -1225,36 +1223,6 @@ void tick(double now) {
         VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, float(g_topSpeed));  // once per vehicle you get into
         s_topApplied = v;
     }
-}
-
-void loadPrefs() {
-    if (!ui::settings.rememberMods) return;
-    util::Ini ini;
-    ini.load(util::dataDir() + L"settings.ini");
-    g_spawnInside = ini.geti("spawn_inside", g_spawnInside ? 1 : 0) != 0;
-    g_despawnPrev = ini.geti("spawn_despawn_prev", g_despawnPrev ? 1 : 0) != 0;
-    g_place = std::max(0, std::min(1, ini.geti("spawn_placement", g_place)));
-    g_limit = std::max(2, std::min(50, ini.geti("spawn_limit", g_limit)));
-    vtrackers::enabled() = ini.geti("spawn_no_trackers", vtrackers::enabled() ? 1 : 0) != 0;
-    vnokey::enabled() = ini.geti("spawn_no_key", vnokey::enabled() ? 1 : 0) != 0;
-    vfuel::infinite() = ini.geti("vehicle_infinite_fuel", vfuel::infinite() ? 1 : 0) != 0;
-    g_autoRepair = ini.geti("vehicle_auto_repair", g_autoRepair) != 0;
-    g_god = ini.geti("vehicle_indestructible", g_god) != 0;
-}
-
-void savePrefs() {
-    util::Ini ini;
-    ini.load(util::dataDir() + L"settings.ini");
-    ini.seti("spawn_inside", g_spawnInside);
-    ini.seti("spawn_despawn_prev", g_despawnPrev);
-    ini.seti("spawn_placement", g_place);
-    ini.seti("spawn_limit", g_limit);
-    ini.seti("spawn_no_trackers", vtrackers::enabled());
-    ini.seti("spawn_no_key", vnokey::enabled());
-    ini.seti("vehicle_infinite_fuel", vfuel::infinite());
-    ini.seti("vehicle_auto_repair", g_autoRepair);
-    ini.seti("vehicle_indestructible", g_god);
-    ini.save(util::dataDir() + L"settings.ini", nullptr);
 }
 
 }  // namespace vehicles

@@ -124,7 +124,7 @@ void buildMenus() {
         .noSave();  // always starts off, so a fresh game never hides the menu's notifications
     ui::get(home).rebuild = [=](ui::Menu& m) {
         m.link("Frequently Used", frequentM, "Your ten most-used one-shot actions, ready in one click.")  // Kerosene-zh
-            .link("Remembered", rememberedM, "The switches you turn on or off, most recently used first (up to 15). Select one to flip it: left on, it comes back next start; left off, it stays listed here and stays off (with Remember Mod Toggles on).")  // Kerosene-zh
+            .link("Remembered", rememberedM, "The switches you turn on or off, most recently used first (up to 15). Select one to flip it: left on, it comes back next start; left off, it stays listed here and stays off (with Remember Options on).")  // Kerosene-zh
             .link("Player", playerM, "God mode, health and abilities, the wanted level and heat, movement (noclip, run speed, super "
                "jump), your clothes, becoming anyone, animations, first person, cash, Jason and Lucia.")
             .link("Weapons", weaponsM, "Every weapon by name, loadouts, infinite ammo, explosive rounds and gun modes.")
@@ -175,20 +175,17 @@ void uiMain() {
         }
     }
     keybinds::load();
+    ui::remembered::migrate();  // Kerosene-zh: old fork prefs -> Remember Options keys, before remember::load reads them
     remember::load();
     speedometer::load();
     visuals::load();
-    player::loadPrefs();   // Remember Mod Toggles: Player / Weapons / spawn switches
-    weapons::loadPrefs();
-    vehicles::loadPrefs();
     models::load();
     bookmarks::load();
     locations::load();
     buildMenus();
     remember::snapshotDefaults();  // every module has loaded its own settings: what the rows hold now is their default
     ui::frequent::load();      // Kerosene-zh: resolve saved commands after every page exists
-    ui::remembered::load();    // Kerosene-zh: ... and the remembered switches
-    ui::remembered::applyOnLaunch();  // Kerosene-zh: switch the recorded options back on
+    ui::remembered::load();    // Kerosene-zh: ... and the remembered switches list
 
     // One log line for the start (the notification says the same, so it isn't logged a second time).
     const uint32_t ver = getGameVersion();
@@ -240,7 +237,6 @@ void uiMain() {
             PERF("game::learnRotationUnits", game::learnRotationUnits());
             PERF("game::trackAim", game::trackAim(now));
             PERF("player::tick", player::tick(now));
-            PERF("ui::remembered::tick", ui::remembered::tick());  // Kerosene-zh: remembered switches queued at launch, once the player exists
             PERF("trainingMenu::tick", trainingMenu::tick(now));
             PERF("criminal::tick", criminal::tick(now));
             PERF("relation::tick", relation::tick(now));

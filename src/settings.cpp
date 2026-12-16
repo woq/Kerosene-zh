@@ -269,7 +269,6 @@ void load() {
     s.pricedown = ini.geti("pricedown_headings", s.pricedown) != 0;
     s.textNudge = std::max(-0.3f, std::min(0.3f, ini.getf("text_nudge", s.textNudge)));
     s.experimental = ini.geti("experimental", s.experimental) != 0;
-    s.rememberMods = ini.geti("remember_mods", s.rememberMods) != 0;
     s.newTags = ini.geti("new_tags", s.newTags) != 0;
     updates::enabled() = ini.geti("update_check", 1) != 0;
     ui::setSeenNewList(ini.get("new_seen"));
@@ -351,7 +350,6 @@ void save() {
     ini.set("language", s.language.empty() ? "zh-CN" : s.language);
     ini.setf("text_nudge", s.textNudge);
     ini.seti("experimental", s.experimental);
-    ini.seti("remember_mods", s.rememberMods);
     ini.seti("new_tags", s.newTags);
     ini.seti("update_check", updates::enabled());
     ini.set("new_seen", ui::seenNewList());
@@ -417,16 +415,6 @@ int buildMenu() {
         .toggle("Footer Key Hints", &s.showHints, "Show the controls under the menu.", persist)
         .toggle("Pricedown Headings", &s.pricedown, "Page titles in the GTA Pricedown font. Off: the overlay's Segoe UI.", persist)
         .real("Text Vertical Nudge", &s.textNudge, -0.30f, 0.30f, 0.02f, "%+.2f", "Raise or lower text inside its rows if it sits off-centre on your setup.", persist)
-        .toggle("Remember Mod Toggles", &s.rememberMods,
-                "When on, the switches you turn on come back the next time you start: Player / Weapons / Vehicle ones from settings.ini, every other page's from the Remembered page's list (Kerosene\\remembered.txt, up to 15, most recently used first, on and off together). Turning a switch off keeps it in that list, marked off, so it stays off next start; turn it on again and it comes back too. Clear List on the Remembered page forgets them all at once. Off: they always start off. Noclip, freecam and Menu Settings excepted. Does not put those switches on Frequently Used.",
-                [] {
-                    save();
-                    if (ui::settings.rememberMods) {
-                        player::savePrefs();
-                        weapons::savePrefs();
-                        vehicles::savePrefs();
-                    }
-                })
         .action("Reset UI", "Default position, size and colours.", [] {
             ui::Settings keep = ui::settings;
             ui::settings = ui::Settings{};
@@ -436,7 +424,6 @@ int buildMenu() {
                 ui::settings.pads[i] = keep.pads[i];
             }
             ui::settings.newTags = keep.newTags;
-            ui::settings.rememberMods = keep.rememberMods;
             save();
             util::notify("Menu UI reset");
         });
@@ -479,11 +466,6 @@ int buildMenu() {
             vautodrive::reset();
             aimassist::off();
             bodyshape::off();
-            if (ui::settings.rememberMods) {  // keep the prefs in step: off now, off next launch
-                player::savePrefs();
-                weapons::savePrefs();
-                vehicles::savePrefs();
-            }
             ui::remembered::clearAll();  // and forget the remembered switches, so a restart does not bring them back
             addons::shutdown();
             ui::close();
@@ -546,11 +528,6 @@ int buildMenu() {
             npc::reset();
             vautodrive::reset();
             aimassist::off();
-            if (ui::settings.rememberMods) {  // keep the prefs in step: off now, off next launch
-                player::savePrefs();
-                weapons::savePrefs();
-                vehicles::savePrefs();
-            }
             ui::remembered::clearAll();  // and forget the remembered switches, so they don't come back either
             util::notify("All Kerosene effects off");
             addons::event(KEROSENE_EVENT_EFFECTS_OFF);

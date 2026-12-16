@@ -977,36 +977,6 @@ void reset() {
     applyOffs(before);
 }
 
-void loadPrefs() {
-    if (!ui::settings.rememberMods) return;
-    util::Ini ini;
-    ini.load(util::dataDir() + L"settings.ini");
-    S.god = ini.geti("player_god", S.god) != 0;
-    S.invisible = ini.geti("player_invisible", S.invisible) != 0;
-    // Freeze Player is noSave: never restored at a start (a stale player_freeze key is left unread).
-    S.policeIgnore = ini.geti("player_police_ignore", S.policeIgnore) != 0;
-    S.everyoneIgnore = ini.geti("player_everyone_ignore", S.everyoneIgnore) != 0;
-    S.neverWanted = ini.geti("player_never_wanted", S.neverWanted) != 0;
-    S.noRagdoll = ini.geti("player_no_ragdoll", S.noRagdoll) != 0;
-    S.stamina = ini.geti("player_stamina", S.stamina) != 0;
-    S.focus = ini.geti("player_focus", S.focus) != 0;
-    S.runSpeed = std::max(1.0f, std::min(5.0f, ini.getf("player_run_speed", S.runSpeed)));
-}
-
-void savePrefs() {
-    util::Ini ini;
-    ini.load(util::dataDir() + L"settings.ini");
-    ini.seti("player_god", S.god);
-    ini.seti("player_invisible", S.invisible);
-    ini.seti("player_police_ignore", S.policeIgnore);
-    ini.seti("player_everyone_ignore", S.everyoneIgnore);
-    ini.seti("player_never_wanted", S.neverWanted);
-    ini.seti("player_no_ragdoll", S.noRagdoll);
-    ini.seti("player_stamina", S.stamina);
-    ini.seti("player_focus", S.focus);
-    ini.setf("player_run_speed", S.runSpeed);
-    ini.save(util::dataDir() + L"settings.ini", nullptr);
-}
 // ---- Focus (0.10.1): the meter behind slow motion while you aim is the player's special ability, slot 0. Unlimited Focus
 // is woxa99's (pull request #20); it goes through the game's named special-ability natives, as Gamen0ut's Infinite Focus
 // does (pull request #56: checked in game on 1.0.2.1, the bar stayed full through 45 s of Focus), not #20's unnamed
@@ -1084,9 +1054,8 @@ void testSwap() { swapCharacter(); }  // the simulator: Swap Character, as the r
 int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
     int id = ui::create("Player", "player");
     // Each toggle remembers the state before the change so applyOffs() can undo exactly that.
-    auto persist = [] { if (ui::settings.rememberMods) savePrefs(); };
-    auto changed = [persist](bool State::*flag) {
-        return [flag, persist] { State b = S; b.*flag = !(S.*flag); applyOffs(b); persist(); };
+    auto changed = [](bool State::*flag) {
+        return [flag] { State b = S; b.*flag = !(S.*flag); applyOffs(b); };
     };
     // 0.11.0: the Player page is one screen of the things reached for most (God Mode, Heal) and the pages behind them,
     // grouped by what they're for: the wanted level, health and abilities, movement, looks (Wardrobe, Model Changer,

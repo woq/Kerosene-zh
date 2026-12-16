@@ -1,7 +1,7 @@
 // Kerosene - frequently used commands: the "Frequently Used" (常用) page, first on the main menu.
 // Counts one-shot menu actions only (Heal, Instant Repair...), keeps the ten most used in
 // Kerosene\frequent.txt and runs them from this page. Switches (God Mode, Auto Repair...) are NOT
-// listed here: Menu Settings > Remember Mod Toggles restores their on/off state. Multi-step rows
+// listed here: Remember Options restores their on/off state. Multi-step rows
 // (text box, another page, or a value such as Set Cash) are left out too.
 #include "kerosene.h"
 
@@ -69,7 +69,7 @@ void load() {
         bool action = false;
         for (const Item& row : get(id).items)
             if (row.key == e.key) { action = row.type == Type::Action; break; }
-        if (!action) continue;  // drop old toggle lines: those belong to Remember Mod Toggles
+        if (!action) continue;  // drop old toggle lines: those belong to the Remembered page
         bool dup = false;
         for (const Entry& have : g_list)
             if (have.menu == id && have.key == e.key) { dup = true; break; }
@@ -82,7 +82,7 @@ void load() {
 void note(int menu, const Item& it, bool dialog) {
     if (dialog || menu < 0 || menu >= menuCount() || menu == g_menu || menu == remembered::menuId()) return;
     if (it.key.empty() || it.badge == Badge::NA) return;
-    if (it.type != Type::Action) return;  // toggles: Remember Mod Toggles, never this page
+    if (it.type != Type::Action) return;  // toggles: the Remembered page, never this page
     // "..." opens a text box; "Set/Add/Give/Apply ..." uses a value picked on the page (e.g. Set Cash).
     if (it.key.size() >= 3 && it.key.compare(it.key.size() - 3, 3, "...") == 0) return;
     static const char* kPickedValue[] = {"Set ", "Add ", "Give ", "Apply "};

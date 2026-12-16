@@ -176,8 +176,6 @@ bool walletRecord(uint64_t guid[2], uint32_t* qty);  // story wallet (read only)
 int buildMenu(int wardrobeM, int modelChangerM, int animsM);  // the Player page; the other three are built first and linked from it
 void tick(double now);
 void reset();
-void loadPrefs();  // settings.ini player_* when Remember Mod Toggles is on
-void savePrefs();  // write the current Player switches
 }  // namespace player
 // Story-mode cash through the game's own inventory code (wallet.cpp). Build 1.0.2.1 only: every call is
 // signature-checked and guarded, and a fault switches it off for the session.
@@ -377,8 +375,6 @@ namespace vehicles {
 int buildSpawner();
 int buildOptions();
 void tick(double now);
-void loadPrefs();  // settings.ini spawn_* when Remember Mod Toggles is on
-void savePrefs();
 std::string placementProbe(const std::string& model);  // lab vplace: model dimensions, the nearest road node, the spot a spawn would take
 // Spawns a model as the Spawner does (its rules: Despawn Previous, Spawn Inside, No Trackers...), its version (setup:
 // vehicles.txt's 4th column) on, then `then` on the new vehicle, on the worker fiber (Saved Vehicles, 0.11.1).
@@ -533,7 +529,6 @@ std::vector<Place> find(const std::string& query, const Vector3& from, size_t ma
 namespace bookmarks {
 int buildMenu();
 void load();
-void waypoint();      // Teleport to Waypoint (menu action and hotkey)
 void rememberSpot();  // call right before a teleport of the player: Undo Last Teleport comes back here
 void undo();          // Undo Last Teleport
 void forgetLastSpot();  // the teleport didn't happen after all (you were put back): drop its undo entry
@@ -635,8 +630,6 @@ int buildMenu();
 std::vector<uint32_t> carriedList(const Ped& p);  // the weapons on p's body (what its wheel shows)
 bool giveTo(const Ped& p, uint32_t weapon);        // worker fiber: one weapon onto p's body (no swap, nothing thrown)
 void tick(double now);
-void loadPrefs();  // settings.ini weapon_* when Remember Mod Toggles is on
-void savePrefs();
 std::string inventory(const Ped& p);
 void testImpact(int mode);
 std::string giveWithFit(uint32_t weapon, int mode);  // lab wfit: one give with an explicit landing mode (0 keep, 1 swap, 2 store)

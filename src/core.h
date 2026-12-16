@@ -352,7 +352,7 @@ struct Settings {
     bool cleanMode = false;     // clean recording: hide all Kerosene drawing and notifications
     bool showHints = true;      // footer key hints
     bool pricedown = true;      // page titles in Pricedown (Kerosene\pricedown letter images)
-    bool rememberMods = true;   // Kerosene-zh: restore remembered switches (settings.ini prefs + remembered.txt) on start
+
     std::string language = "zh-CN";  // Kerosene-zh default: locale file for the next plugin reload
     bool newTags = true;        // NEW tags on what's new in this version (0.11.0)
     int versionState = 0;       // the update check's answer (updates.cpp, not saved): 0 unknown, 1 up to date, 2 outdated
@@ -455,14 +455,13 @@ void note(int menu, const Item& it, bool dialog); // count a use; dialog: its fn
 
 // Remembered switches (src/remembered.cpp): switches the user turned on or off, on the page under Frequently
 // Used. Every toggle flip is recorded in Kerosene\remembered.txt with its on/off state (capped at 15, most
-// recently used first, least recently used dropped past the cap) and, with Remember Mod Toggles on, the ones
-// left on are restored on the next start. Turning one off keeps it listed, marked off, so it stays off.
+// recently used first, least recently used dropped past the cap). Coming back on at the next start is
+// Remember Options' job; this file is only the page's list. Turning one off keeps it listed, marked off.
 namespace remembered {
 int buildMenu();                                  // create the page (under Frequently Used), return its id
 int menuId();                                     // that page's id (so its own rows are never recorded/counted)
-void load();                                      // read remembered.txt after all menus exist; seed from old prefs once
-void applyOnLaunch();                             // queue switching the recorded options back on (Remember Mod Toggles only)
-void tick();                                      // do that queueing once the player ped exists (called every frame)
+void migrate();                                   // before remember::load(): old fork prefs -> Remember Options keys, once
+void load();                                      // read remembered.txt after all menus exist; seed from the migration once
 void clearAll();                                  // forget every recorded switch (Turn Everything Off)
 void noteToggle(int menu, const std::string& key, bool on);  // record a switch change with its new state (on or off, listed)
 }  // namespace remembered

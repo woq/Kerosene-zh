@@ -1,14 +1,11 @@
 // Kerosene-zh - remembered switches: the "Remembered" (记忆) page, under Frequently Used on the main menu.
-// Frequently Used remembers one-shot commands; this page remembers the switches (options) the user turned on.
-// Every toggle turned on anywhere in the menu is recorded here (Kerosene\remembered.txt); with Menu Settings >
-// Remember Mod Toggles on, the recorded switches are switched back on at the next start (once the player exists).
-// Turning a recorded switch off keeps its entry, marked off: the page still lists it (select it to flip it
-// back on), the list is just the switches that were turned on or off here, newest first, capped at kMax with
-// the least recently used dropped from the back past it. Only entries left on are switched back on at the next
-// start; entries left off stay off (turn one on again and it is back on for the next start too).
-// Player / Weapons / Vehicle prefs still live in settings.ini as before (they migrate into this list once);
-// a recorded switch that is already on is never flipped again, so the two never fight. Noclip, freecam, first
-// person and Menu Settings' own switches are transient or already persisted, so they are not recorded.
+// Frequently Used remembers one-shot commands; this page lists the switches the user turned on or off.
+// Every toggle flip anywhere in the menu is recorded here (Kerosene\remembered.txt), newest first, capped
+// at kMax with the least recently used dropped past it; turning one off keeps it listed, marked off.
+// Coming back on at the next start is upstream's Remember Options alone (0.12.1-alpha-edit-2 dropped the
+// fork's own prefs store and launch flips, so the two can no longer fight): this file is only the page's
+// list. Noclip, freecam, first person, noSave rows and Menu Settings' own switches are not recorded. Old
+// player_*/weapon_*/spawn_* prefs migrate into Remember Options keys once, in migrate() below.
 #include "kerosene.h"
 
 #include <algorithm>
@@ -17,8 +14,6 @@ namespace ui {
 namespace remembered {
 namespace {
 constexpr size_t kMax = 15;  // total cap, most recently turned on kept (the back is dropped past it)
-constexpr const char* kPrefsTitles[] = {"Player", "Weapons", "Vehicle Spawner", "Vehicle Options"};  // pages whose
-                                                                                                   // switches settings.ini prefs record
 struct Entry {
     int menu = -1;
     std::string title;  // source menu title: finds the page again if menu ids ever change
@@ -28,10 +23,8 @@ struct Entry {
 std::vector<Entry> g_list;
 int g_menu = -1;
 double g_clearArmed = 0;
-bool g_pending = false;  // recorded switches waiting to be switched back on (see tick)
-bool g_restoring = false;  // noteToggle stays out while tick() switches recorded switches back on and while
-                           // Clear List switches them off: those flips are not uses, so they neither reorder
-                           // the list nor record entries
+bool g_restoring = false;  // noteToggle stays out while Clear List switches the recorded switches off:
+                           // those flips are not uses, so they neither reorder the list nor record entries
 
 std::wstring path() { return util::dataDir() + L"remembered.txt"; }
 
@@ -55,7 +48,7 @@ bool excludedKey(const std::string& key) {
 
 void save() {
     std::string out = "# Kerosene-zh remembered switches: menu-id|menu title|English row label|on or off (1 or 0).\n"
-                      "# Switches turned on or off here (up to 15, most recently used first); with Remember Mod Toggles on,\n"
+                      "# Switches turned on or off here (up to 15, most recently used first); with Remember Options on,\n"
                       "# only the ones marked on (1) come back next start. Remove a line to forget that switch.\n";
     for (const Entry& e : g_list)
         out += util::fmt("%d|%s|%s|%d\n", e.menu, e.title.c_str(), e.key.c_str(), e.on ? 1 : 0);
@@ -125,19 +118,104 @@ bool noteEntry(int menu, const std::string& key, bool on) {
     return changed;
 }
 
-// One-time migration: switches already on from the old settings.ini prefs (Player / Weapons / Vehicle) join the
-// list, so this page is not empty on the first start after upgrading even though God Mode & co. came back.
+// One-time migration of the fork's old prefs store (player_*/weapon_*/spawn_*/vehicle_* in settings.ini,
+// removed in 0.12.1-alpha-edit-2): each value that differs from its row's default becomes the Remember
+// Options key upstream's restore reads (remember.<page>.<row>), unless that key already exists (edit-1
+// kept both stores, so its users' keys are mostly there). The old keys are erased either way, so a value
+// turned back off later is not resurrected by a stale prefs key. Runs before remember::load() (see main.cpp)
+// and needs no menus; toggles left on are stashed for seed() to put on this page's list.
+struct Mig {
+    const char* iniKey;
+    const char* rememberKey;
+    const char* pageTitle;  // for seeding this page's list (toggles left on)
+    const char* rowLabel;
+    int kind;      // 0 toggle, 1 Run Speed (float), 2 Placement (list index), 3 Spawn Limit (int)
+    int defInt;    // toggle/int default
+};
+const Mig kMigrations[] = {
+    {"player_god", "remember.player.God Mode", "Player", "God Mode", 0, 0},
+    {"player_invisible", "remember.player.Invisible", "Health & Abilities", "Invisible", 0, 0},
+    {"player_police_ignore", "remember.player.Police Ignore You", "Wanted Level", "Police Ignore You", 0, 0},
+    {"player_everyone_ignore", "remember.player.Everyone Ignores You", "Health & Abilities", "Everyone Ignores You", 0, 0},
+    {"player_never_wanted", "remember.wanted.Never Wanted", "Wanted Level", "Never Wanted", 0, 0},
+    {"player_no_ragdoll", "remember.player.No Ragdoll", "Health & Abilities", "No Ragdoll", 0, 0},
+    {"player_stamina", "remember.player.Unlimited Stamina", "Health & Abilities", "Unlimited Stamina", 0, 0},
+    {"player_focus", "remember.player.Unlimited Focus", "Health & Abilities", "Unlimited Focus", 0, 0},
+    {"player_run_speed", "remember.player.Run Speed", "", "", 1, 0},
+    {"weapon_inf_ammo", "remember.ammo.Infinite Ammo", "Ammo", "Infinite Ammo", 0, 0},
+    {"weapon_no_reload", "remember.ammo.No Reload", "Ammo", "No Reload", 0, 0},
+    {"weapon_one_hit", "remember.gun_modes.One-Hit Kills", "Bullets & Gun Modes", "One-Hit Kills", 0, 0},
+    {"weapon_explosion_sound", "remember.gun_modes.Explosion Sound", "Bullets & Gun Modes", "Explosion Sound", 0, 1},
+    {"spawn_inside", "remember.vehicle_spawner.Spawn Inside", "Vehicle Spawner", "Spawn Inside", 0, 1},
+    {"spawn_despawn_prev", "remember.vehicle_spawner.Despawn Previous", "Vehicle Spawner", "Despawn Previous", 0, 1},
+    {"spawn_no_trackers", "remember.vehicle_spawner.No Trackers", "Vehicle Spawner", "No Trackers", 0, 1},
+    {"spawn_no_key", "remember.vehicle_spawner.No Key Needed", "Vehicle Spawner", "No Key Needed", 0, 1},
+    {"spawn_placement", "remember.vehicle_spawner.Placement", "", "", 2, 0},
+    {"spawn_limit", "remember.vehicle_spawner.Spawn Limit", "", "", 3, 20},
+    {"vehicle_infinite_fuel", "remember.vehicle_options.Infinite Fuel", "Fuel & Keys", "Infinite Fuel", 0, 0},
+    {"vehicle_auto_repair", "remember.vehicle_options.Auto Repair", "Protection & Repair", "Auto Repair", 0, 0},
+    {"vehicle_indestructible", "remember.vehicle_options.Indestructible", "Protection & Repair", "Indestructible", 0, 0},
+};
+std::vector<std::pair<std::string, std::string>> g_migratedOn;  // (page title, row label) toggles left on
+
+void migratePrefs() {
+    util::Ini ini;
+    const std::wstring path = util::dataDir() + L"settings.ini";
+    if (!ini.load(path)) return;
+    const std::string absent(1, '\x1f');
+    auto present = [&](const char* k) { return ini.get(k, absent) != absent; };
+    std::vector<std::string> erase;
+    int seeded = 0;
+    for (const Mig& m : kMigrations) {
+        if (!present(m.iniKey)) continue;
+        erase.push_back(m.iniKey);
+        std::string value;
+        bool differs = false;
+        if (m.kind == 0) {
+            const bool on = ini.geti(m.iniKey, m.defInt) != 0;
+            differs = on != (m.defInt != 0);
+            value = on ? "1" : "0";
+            if (on) g_migratedOn.push_back({m.pageTitle, m.rowLabel});
+        } else if (m.kind == 1) {
+            const float f = std::max(1.0f, std::min(5.0f, ini.getf(m.iniKey, 1.0f)));
+            differs = std::fabs(f - 1.0f) > 1e-5f;
+            value = util::fmt("%.4f", f);
+        } else if (m.kind == 2) {
+            static const char* kPlace[] = {"Beside You", "On the Road"};
+            const int n = std::max(0, std::min(1, ini.geti(m.iniKey, 0)));
+            differs = n != 0;
+            value = util::fmt("%d|%s", n, kPlace[n]);
+        } else {
+            const int n = std::max(2, std::min(50, ini.geti(m.iniKey, 20)));
+            differs = n != 20;
+            value = std::to_string(n);
+        }
+        if (differs && !present(m.rememberKey)) {
+            ini.set(m.rememberKey, value);
+            ++seeded;
+            util::log("remembered: migrated %s -> %s = %s", m.iniKey, m.rememberKey, value.c_str());
+        }
+    }
+    if (present("remember_mods")) {
+        erase.push_back("remember_mods");
+        if (ini.geti("remember_mods", 1) == 0 && !present("remember_options")) ini.seti("remember_options", 0);
+    }
+    if (erase.empty()) return;
+    ini.kv.erase(std::remove_if(ini.kv.begin(), ini.kv.end(),
+                                  [&](const std::pair<std::string, std::string>& kv) {
+                                      return std::find(erase.begin(), erase.end(), kv.first) != erase.end();
+                                  }),
+                 ini.kv.end());
+    ini.save(path, "# Kerosene settings (written by the menu; safe to edit while the game is closed)\n");
+    util::log("remembered: old prefs migrated (%d Remember Options key(s) seeded, old keys removed)", seeded);
+}
+
+// Switches left on in the old prefs join the list once, so this page is not empty on the first start after
+// upgrading even though God Mode & co. came back (through Remember Options now).
 void seed() {
-    for (const char* t : kPrefsTitles) {
-        const int id = findMenu(-1, t);
-        if (id < 0) continue;
-        populate(id);
-        // Copy the keys first: nothing here rebuilds a page, but keep the iteration simple and safe.
-        std::vector<std::string> on;
-        for (const Item& row : get(id).items)
-            if (row.type == Type::Toggle && row.b && *row.b && row.badge != Badge::NA && row.remember && !excludedKey(row.key))
-                on.push_back(row.key);
-        for (const std::string& k : on) noteEntry(id, k, true);
+    for (const auto& [title, label] : g_migratedOn) {
+        const int id = findMenu(-1, title);
+        if (id >= 0) noteEntry(id, label, true);
     }
 }
 }  // namespace
@@ -162,19 +240,9 @@ void load() {
         const int id = findMenu(atoi(p[0].c_str()), clean(p[1]));
         const std::string key = clean(p[2]);
         if (id < 0 || key.empty() || !usable(id, key)) continue;  // a page/switch removed from this build
-        // The on/off field: written by save() now; an old file has none (the old layout kept a switch recorded
-        // after it was switched off, so its last state is only in the prefs for the prefs-backed pages -
-        // loadPrefs has already set those bools - and assumed on elsewhere).
-        bool on = true;
-        if (p.size() >= 4) on = clean(p[3]) != "0";
-        else {
-            bool prefsPage = false;
-            for (const char* t : kPrefsTitles) if (get(id).title == t) prefsPage = true;
-            if (prefsPage) {
-                const Item* it = findItem(id, key);
-                on = it && it->b && *it->b;
-            }
-        }
+        // The on/off field: written by save() now; an old file has none (its entries were only kept while
+        // on, so assumed on; such files were rewritten in the current layout on first load years ago).
+        const bool on = p.size() < 4 || clean(p[3]) != "0";
         fileOrder.push_back({id, get(id).title, key, on});
     }
     if (!newestFirst) std::reverse(fileOrder.begin(), fileOrder.end());  // old file: least recently used first
@@ -195,7 +263,7 @@ void noteToggle(int menu, const std::string& key, bool on) {
     if (excludedMenu(get(menu).title) || excludedKey(key)) return;
     const Item* it = findItem(menu, key);
     if (!it || !it->remember) return;  // noSave rows (Freeze Player...) are never recorded, so never restored
-    if (g_restoring) return;  // the launch restore flipping a switch on is not a use: the order stays as loaded
+    if (g_restoring) return;  // Clear List flipping them off is not a use: nothing re-records into the cleared list
     if (noteEntry(menu, key, on)) save();  // on or off: listed most recently used first, state recorded
 }
 
@@ -204,30 +272,7 @@ void clearAll() {
     save();  // always: the file may still hold lines this load dropped as stale
 }
 
-void applyOnLaunch() {
-    // Queued, not flipped here: uiMain runs this before the player ped exists, and a switch's onChange may
-    // touch that ped. tick() does it on the first frame there is one (as the toggles' own ticks would).
-    g_pending = ui::settings.rememberMods;
-}
-
-void tick() {
-    if (!g_pending) return;
-    if (!game::me().valid()) return;
-    g_pending = false;
-    if (!ui::settings.rememberMods || g_list.empty()) return;
-    const std::vector<Entry> entries = g_list;  // most recently used first, the order they come back in
-    g_restoring = true;  // these flips must not reorder entries or change their recorded state
-    int restored = 0;
-    for (const Entry& e : entries) {
-        if (!e.on) continue;  // left off at quit: listed, but stays off - only what was left on comes back
-        Item* it = findItem(e.menu, e.key);
-        if (!it || !it->b || *it->b) continue;  // already on (settings.ini prefs): never flip it back off
-        bool* slot = it->b;
-        if (runToggle(e.menu, e.key) && *slot) ++restored;
-    }
-    g_restoring = false;
-    if (restored > 0) util::log("remembered: %d switches restored", restored);
-}
+void migrate() { migratePrefs(); }  // before remember::load() in uiMain: seed Remember Options keys from old prefs
 
 int buildMenu() {
     g_menu = create("Remembered");
@@ -248,7 +293,7 @@ int buildMenu() {
             rows.push_back({e.menu, e.key});
         }
         if (rows.empty())
-            m.info("No remembered switches yet", "Switches you turn on or off collect here (up to 15, most recently used first), on or off. With Menu Settings > Remember Mod Toggles on, "
+            m.info("No remembered switches yet", "Switches you turn on or off collect here (up to 15, most recently used first), on or off. With Remember Options on, "
                                                   "the ones left on come back on the next start; the ones left off stay listed here and stay off. Noclip, freecam, first person and Menu Settings switches aren't remembered.");
         else {
             for (const Row& r : rows) {
@@ -275,12 +320,7 @@ int buildMenu() {
                 Item* it = findItem(e.menu, e.key);
                 if (it && it->b && *it->b) runToggle(e.menu, e.key);
             }
-            g_restoring = false;
-            if (ui::settings.rememberMods) {  // keep the settings.ini prefs in step: off now, off next launch
-                player::savePrefs();
-                weapons::savePrefs();
-                vehicles::savePrefs();
-            }
+            g_restoring = false;  // back at their defaults, Remember Options drops their keys at its next flush
             util::notify("Remembered switches cleared");
             refresh();
         });
