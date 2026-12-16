@@ -3309,20 +3309,33 @@ int main() {
         CHECK(rememberedHas("|God Mode|1"), "God Mode on: recorded in remembered.txt, marked on");
         tap(VK_RETURN); frames(3);
         CHECK(rememberedHas("|God Mode|0"), "God Mode off again: still listed in remembered.txt, marked off (stays off next start)");
-        // Fifteen more distinct recorded switches on (Never Wanted and Police Ignore You first; Freeze Player is
-        // flipped on Movement below but is noSave, so it is not recorded): with God Mode and the seeded entries
-        // past the cap of 15, the least recently used (God Mode, flipped off first) disappears.
+        // Thirty more distinct recorded switches (Never Wanted and Police Ignore You first; Freeze Player is
+        // flipped on Movement below but is noSave, so it is not recorded): with God Mode past the cap of 30,
+        // the least recently used (God Mode, flipped off first) disappears. The cap is 30 since edit-2 (was
+        // 15 on the 0.10.2 base, before most of these switches existed).
         CHECK(open("Wanted Level"), "opened Player > Wanted Level");
         flip("Never Wanted");
         flip("Police Ignore You");
+        flip("Lock Wanted Level");
         tap(VK_BACK); frames(3);
         CHECK(open("Health & Abilities"), "opened Player > Health & Abilities");
-        const char* playerSwitches[] = {"Unlimited Stamina", "Unlimited Focus", "No Ragdoll", "No Vehicle Ejection",
-                                        "Invisible", "Everyone Ignores You"};
+        const char* playerSwitches[] = {"Fast Health Regeneration", "Unlimited Stamina", "Unlimited Focus", "No Ragdoll",
+                                        "No Vehicle Ejection", "Invisible", "Everyone Ignores You"};
         for (const char* label : playerSwitches) flip(label);
         tap(VK_BACK); frames(3);
         CHECK(open("Movement"), "opened Player > Movement");
         flip("Freeze Player");
+        flip("Super Jump");
+        flip("Jump Forward");
+        flip("Explosive Landing");
+        tap(VK_BACK); frames(3);
+        tap(VK_BACK); frames(3);
+        CHECK(open("Spawner") && open("Vehicle Spawner"), "opened Spawner > Vehicle Spawner for the remembered cap check");
+        flip("Show Rejected Models");  // first: it refreshes (rebuilds) the page
+        flip("Spawn Inside");
+        flip("Despawn Previous");
+        flip("No Key Needed");
+        flip("No Trackers");
         tap(VK_BACK); frames(3);
         tap(VK_BACK); frames(3);
         CHECK(open("Weapons") && open("Ammo"), "opened Weapons > Ammo for the remembered cap check");
@@ -3335,15 +3348,23 @@ int main() {
         flip("One-Hit Kills");
         tap(VK_BACK); frames(3);
         tap(VK_BACK); frames(3);
+        CHECK(open("Visuals") && open("Ped ESP"), "opened Visuals > Ped ESP for the remembered cap check");
+        flip("Only Hostile");
+        flip("Include Dead");
+        flip("Include Peds In Vehicles");
+        flip("Tracer");
+        flip("Head Dot");
+        tap(VK_BACK); frames(3);
+        tap(VK_BACK); frames(3);
         CHECK(open("Vehicle") && open("Fuel & Keys"), "opened Vehicle > Fuel & Keys");
         flip("Infinite Fuel");
         tap(VK_BACK); frames(3);
         CHECK(open("Protection & Repair"), "opened Vehicle > Protection & Repair");
         flip("Auto Repair");
         flip("Indestructible");
-        CHECK(!rememberedHas("|God Mode"), "cap 15: least recently used switch (God Mode) disappeared from remembered.txt");
+        CHECK(!rememberedHas("|God Mode"), "cap 30: least recently used switch (God Mode) disappeared from remembered.txt");
         CHECK(rememberedHas("|Indestructible|1"), "most recently used switch kept in remembered.txt, marked on");
-        CHECK(rememberedCount() == 15, "remembered.txt capped at 15 switches (%d)", rememberedCount());
+        CHECK(rememberedCount() == 30, "remembered.txt capped at 30 switches (%d)", rememberedCount());
         CHECK(rememberedFirst().find("|Indestructible|1") != std::string::npos, "remembered.txt is most recently used first: %s", rememberedFirst().c_str());
         // One more distinct switch on (God Mode again, evicted above): it becomes the most recent, and
         // past the cap the least recently used here (Never Wanted, flipped on first above) disappears.
@@ -3353,8 +3374,8 @@ int main() {
         flip("God Mode");
         CHECK(rememberedHas("|God Mode|1"), "God Mode on again: recorded in remembered.txt again, marked on");
         CHECK(rememberedFirst().find("|God Mode|1") != std::string::npos, "most recently used first: God Mode heads remembered.txt (%s)", rememberedFirst().c_str());
-        CHECK(!rememberedHas("|Never Wanted"), "cap 15: least recently used switch (Never Wanted) disappeared from remembered.txt");
-        CHECK(rememberedCount() == 15, "remembered.txt still capped at 15 switches (%d)", rememberedCount());
+        CHECK(!rememberedHas("|Never Wanted"), "cap 30: least recently used switch (Never Wanted) disappeared from remembered.txt");
+        CHECK(rememberedCount() == 30, "remembered.txt still capped at 30 switches (%d)", rememberedCount());
         flip("God Mode");  // back off: still listed, marked off (and the state later checks read is off)
         CHECK(rememberedHas("|God Mode|0"), "God Mode off again: still listed in remembered.txt, marked off");
         CHECK(rememberedFirst().find("|God Mode|0") != std::string::npos, "most recently used first even off: God Mode heads remembered.txt (%s)", rememberedFirst().c_str());
@@ -3376,15 +3397,35 @@ int main() {
         flip("Infinite Ammo");
         tap(VK_BACK); frames(3);
         tap(VK_BACK); frames(3);
+        CHECK(open("Visuals") && open("Ped ESP"), "back in Ped ESP to switch off");
+        flip("Only Hostile");
+        flip("Include Dead");
+        flip("Include Peds In Vehicles");
+        flip("Tracer");
+        flip("Head Dot");
+        tap(VK_BACK); frames(3);
+        tap(VK_BACK); frames(3);
+        CHECK(open("Spawner") && open("Vehicle Spawner"), "back in Vehicle Spawner to switch back on");
+        flip("Spawn Inside");
+        flip("Despawn Previous");
+        flip("No Key Needed");
+        flip("No Trackers");
+        flip("Show Rejected Models");
+        tap(VK_BACK); frames(3);
+        tap(VK_BACK); frames(3);
         CHECK(open("Player") && open("Health & Abilities"), "back in Health & Abilities to switch off");
         for (const char* label : playerSwitches) flip(label);
         tap(VK_BACK); frames(3);
         CHECK(open("Wanted Level"), "back in Wanted Level to switch off");
         flip("Never Wanted");
         flip("Police Ignore You");
+        flip("Lock Wanted Level");
         tap(VK_BACK); frames(3);
         CHECK(open("Movement"), "back in Movement to switch off");
         flip("Freeze Player");
+        flip("Super Jump");
+        flip("Jump Forward");
+        flip("Explosive Landing");
         tap(VK_BACK); frames(3);
         tap(VK_BACK); frames(3);
     }
