@@ -3,8 +3,25 @@
 Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old names.
 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
-`src/version.h`; bump it and add an entry here for every build you hand out. Kerosene-zh versions separately:
-major 9, minor tracks the upstream minor, patch counts fork builds on that base, `-zh` suffix (`9.10.5-zh` below).
+`src/version.h`; bump it and add an entry here for every build you hand out. Kerosene-zh builds are named
+`<upstream version>-edit-N`: the base is exactly an upstream release (`0.12.1-alpha` here) and N counts fork
+builds on that base (`edit-1` first); when the fork moves to a new upstream release, N starts again at 1. Older
+fork builds used the separate `9.x.x-zh` scheme (entries below).
+
+## 0.12.1-alpha-edit-1 (2026-12-16) — Kerosene-zh
+
+First fork build on upstream **0.12.1-alpha**. Release names are now `<upstream version>-edit-N` (git tag
+`v0.12.1-alpha-edit-N`): N counts fork builds on the same upstream base and resets when the base changes.
+
+**Upstream since 0.10.2-alpha:** Vehicle overhaul (Mod Shop, Saved Vehicles, Auto Drive, Grip, Vehicle Jump,
+No Vehicle Ejection), Wear by Hash outfits and Body Layers, Super Jump and Explosive Landing, Spooner, Sandbox,
+Training Levels and BuckMe you can spend, Clear Wanted, Remove All Ammo, Everyone Ignores You, Auto Repair,
+Ctrl+V paste, Key Bindings, Aim Assist, eight more languages, zh-CN coverage, Linux install.sh / update.sh and a
+Makefile build.
+
+**Fork features kept and rebased:** Simplified Chinese by default, Frequently Used and Remembered pages,
+remember-mod toggles, Teleport to Waypoint on Num . on every layer, the CI release workflow, and the fork's
+locale strings and simulator checks. The simulator was re-pointed at upstream's restructured menus.
 
 ## 9.10.5-zh (2026-12-13) — Kerosene-zh
 
