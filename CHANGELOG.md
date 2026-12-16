@@ -23,8 +23,8 @@ Changed
   flips are removed, along with the **Remember Mod Toggles** switch (its separate on/off state made the
   stores disagree). Options now come back the upstream way, once the player is in control, and `noSave`
   rows stay off. The Remembered page is unchanged as a page: it still lists switches flipped here (most
-  recently used first, capped at 15, on and off together) and Clear List still switches them off and
-  forgets the list.
+  recently used first, capped at 30 since this build (15 before; the 0.12 switch set outgrew it), on and off
+  together) and Clear List still switches them off and forgets the list.
 - **Old prefs migrate once, automatically.** On the first start, the removed prefs keys are turned into the
   equivalent `remember.*` keys (only where upstream has none yet), `remember_mods=0` becomes
   `remember_options=0`, the old keys are deleted from settings.ini, and switches left on join the

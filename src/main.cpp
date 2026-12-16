@@ -124,7 +124,7 @@ void buildMenus() {
         .noSave();  // always starts off, so a fresh game never hides the menu's notifications
     ui::get(home).rebuild = [=](ui::Menu& m) {
         m.link("Frequently Used", frequentM, "Your ten most-used one-shot actions, ready in one click.")  // Kerosene-zh
-            .link("Remembered", rememberedM, "The switches you turn on or off, most recently used first (up to 15). Select one to flip it: left on, it comes back next start; left off, it stays listed here and stays off (with Remember Options on).")  // Kerosene-zh
+            .link("Remembered", rememberedM, "The switches you turn on or off, most recently used first (up to 30). Select one to flip it: left on, it comes back next start; left off, it stays listed here and stays off (with Remember Options on).")  // Kerosene-zh
             .link("Player", playerM, "God mode, health and abilities, the wanted level and heat, movement (noclip, run speed, super "
                "jump), your clothes, becoming anyone, animations, first person, cash, Jason and Lucia.")
             .link("Weapons", weaponsM, "Every weapon by name, loadouts, infinite ammo, explosive rounds and gun modes.")
