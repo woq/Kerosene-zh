@@ -10,8 +10,9 @@ fork builds used the separate `9.x.x-zh` scheme (entries below).
 
 ## 0.12.1-alpha-edit-1 (2026-12-16) — Kerosene-zh
 
-First fork build on upstream **0.12.1-alpha**. Release names are now `<upstream version>-edit-N` (git tag
-`v0.12.1-alpha-edit-N`): N counts fork builds on the same upstream base and resets when the base changes.
+**First fork build on upstream 0.12.1-alpha, named `<upstream version>-edit-N`.** Release names are now
+`<upstream version>-edit-N` (git tag `v0.12.1-alpha-edit-N`): N counts fork builds on the same upstream base
+and resets when the base changes.
 
 **Upstream since 0.10.2-alpha:** Vehicle overhaul (Mod Shop, Saved Vehicles, Auto Drive, Grip, Vehicle Jump,
 No Vehicle Ejection), Wear by Hash outfits and Body Layers, Super Jump and Explosive Landing, Spooner, Sandbox,

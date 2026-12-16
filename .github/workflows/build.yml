@@ -31,7 +31,7 @@ jobs:
       - name: Check changelog (newest release)
         run: python tools/check_changelog.py
 
-      # Ship the same ViceHook the upstream 0.10.2 install zips use (larp-support / MIT).
+      # Ship the same ViceHook the upstream 0.12.1 install zips use (larp-support / MIT).
       # Building ViceHook here is brittle on runner VS version churn; take the tested binaries.
       - name: Fetch ViceHook from upstream Kerosene release
         shell: bash
@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           mkdir -p build upstream-vh
           curl -fsSL -o upstream-vh/larp.zip \
-            "https://github.com/ACDevkit/Kerosene/releases/download/v0.10.2-alpha/Kerosene-0.10.2-alpha-larp.zip"
+            "https://github.com/ACDevkit/Kerosene/releases/download/v0.12.1-alpha/Kerosene-0.12.1-alpha-larp.zip"
           python - <<'PY'
           import zipfile
           from pathlib import Path
@@ -108,13 +108,13 @@ jobs:
           {
             echo "## Kerosene-zh ${VER}"
             echo
-            echo "Community fork of [ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene), aligned with upstream 0.10.2-alpha: Simplified Chinese by default, **Frequently Used**, **Remembered** switches, **Remember Mod Toggles**. Versions are separate: \`9.x.x-zh\`."
+            echo "Community fork of [ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene), aligned with upstream 0.12.1-alpha: Simplified Chinese by default, **Frequently Used**, **Remembered** switches, **Remember Mod Toggles**. Fork builds are named \`<upstream version>-edit-N\` (N counts fork builds on that upstream base, resetting on a new base): this build is \`${VER}\`."
             echo
             echo "**Downloads**"
             echo "- \`Kerosene-${VER}-victory-darner.zip\` — VIctory, foxhound, Ocean Drive, darner"
             echo "- \`Kerosene-${VER}-larp.zip\` — larp (CNF), GIMZZY's build, larp-amd"
             echo
-            echo "Extract and run **\`install.bat\`**. Includes \`ViceHook.dll\` / larp loader from upstream [Kerosene 0.10.2-alpha](https://github.com/ACDevkit/Kerosene/releases/tag/v0.10.2-alpha) (ViceHook MIT, \`larp-support\`). \`update.bat\` needs the attached \`Kerosene-${VER}-SHA256SUMS.txt\`."
+            echo "Extract and run **\`install.bat\`**. Includes \`ViceHook.dll\` / larp loader from upstream [Kerosene 0.12.1-alpha](https://github.com/ACDevkit/Kerosene/releases/tag/v0.12.1-alpha) (ViceHook MIT, \`larp-support\`). \`update.bat\` needs the attached \`Kerosene-${VER}-SHA256SUMS.txt\`."
             echo
             echo "### This fork"
             echo "- **常用 / Frequently Used** first on the main menu (ten single-step commands)"
