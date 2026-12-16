@@ -1295,28 +1295,24 @@ static int rememberRun(int phase) {
         DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
         frames(60);
         CHECK(remember::enabled() && remember::count() == 4, "on, 4 remembered options read (%d)", remember::count());
-        // Kerosene-zh: the fork's settings.ini prefs (Player/Weapons/Vehicle) are applied at load and its
-        // remembered switches on the first frame a player exists, so restored options are already being
-        // applied within the first second instead of after upstream's player-in-control wait. Remember
-        // Options then only restores what the prefs did not already apply (here Placement, by its text).
-        CHECK(countCalls("SET_ENTITY_INVINCIBLE") > 0, "Kerosene-zh: God Mode (prefs) is already applied in the first second");
+        CHECK(!vfuel::infinite() && countCalls("SET_ENTITY_INVINCIBLE") == 0, "nothing restored in the first second: it waits for the player to be in control");
         const double t0 = g_simTime;
         frames(360);
-        CHECK(notedSince("Restored 1 option from last time (Settings > Remember Options)", 0), "Kerosene-zh: Remember Options restores the one remaining option (Placement), notified with where to change it");
-        { int logged = 0; for (auto& l : g_logs) logged += l.find("remember: vehicle_options.Infinite Fuel = 1") != std::string::npos; CHECK(logged == 1, "the option Remember Options restored (Infinite Fuel; Placement was already applied by the prefs) is logged"); }
+        CHECK(notedSince("Restored 4 options from last time (Settings > Remember Options)", 0), "4 options restored, notified with where to change it");
+        { int logged = 0; for (auto& l : g_logs) logged += l.find("remember: player.God Mode = 1") != std::string::npos; CHECK(logged == 1, "each restored option is logged"); }
         CHECK(simCalledWith("SET_ENTITY_INVINCIBLE", PLAYER, 1, t0), "God Mode is on again (its change code ran)");
         CHECK(vfuel::infinite(), "Infinite Fuel is on again");
         CHECK(!simCalledWith("FREEZE_ENTITY_POSITION", PLAYER, 1, 0), "Freeze Player didn't come back");
         frames(90);
         auto kv = simRemembered();
-        CHECK(kv["spawn_placement"] == "1", "Placement is On the Road (index 1 in the prefs key; Remember Options found it by its text, logged above) (%s)", kv["spawn_placement"].c_str());
-        CHECK(kv["player_run_speed"] == "1.5000", "Run Speed still 1.5x (the player_ prefs key)");
+        CHECK(kv["remember.vehicle_spawner.Placement"] == "1|On the Road", "the list option was found by its text, not its old index (%s)", kv["remember.vehicle_spawner.Placement"].c_str());
+        CHECK(kv["remember.player.Run Speed"] == "1.5000", "Run Speed still 1.5x");
         tap(VK_F7); frames(10);
         CHECK(open("Player") && flip("God Mode"), "God Mode switched off in the menu");
         back();
         frames(90);
         kv = simRemembered();
-        CHECK(kv["remember.player.God Mode"] == "0" && simRememberedCount() == 2, "Kerosene-zh: God Mode off is stored against the restored-on snapshot, 2 remember keys left (God Mode=0, Infinite Fuel) (%d left)", simRememberedCount());
+        CHECK(kv.count("remember.player.God Mode") == 0 && simRememberedCount() == 3, "back at its default, it leaves settings.ini (%d left)", simRememberedCount());
         CHECK(open("Settings") && selectRow("Forget Remembered Options", 60), "Settings > Forget Remembered Options found");
         tap(VK_RETURN); frames(90);
         kv = simRemembered();
@@ -1330,6 +1326,33 @@ static int rememberRun(int phase) {
         vfuel::infinite() = true; frames(90);
         CHECK(simRememberedCount() == 0, "a row set back to what it was when forgotten isn't stored");
     }
+    printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
+}
+
+// ------------------------------------------------------------------ Kerosene-zh: old prefs migration (edit-2, KEROSENE_SIM_MIGRATE=1)
+// The fork's removed player_*/weapon_*/spawn_* prefs become Remember Options keys once (before
+// remember::load reads settings.ini), remember_mods=0 becomes remember_options=0, and the old keys are
+// deleted so nothing is resurrected later. Toggles left on also seed the Remembered page's list.
+static int migrateRun() {
+    printf("== Kerosene-zh: old prefs migrate to Remember Options keys\n");
+    { FILE* f = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "w");
+      fputs("language=en-US\nplayer_god=1\nplayer_run_speed=2.5000\nweapon_explosion_sound=0\nspawn_placement=1\nspawn_inside=0\nremember_mods=0\n", f); fclose(f); }
+    DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
+    frames(60);
+    auto kv = simRemembered();
+    CHECK(kv["remember.player.God Mode"] == "1", "player_god=1 -> remember.player.God Mode (%s)", kv["remember.player.God Mode"].c_str());
+    CHECK(kv["remember.player.Run Speed"] == "2.5000", "player_run_speed -> remember.player.Run Speed (%s)", kv["remember.player.Run Speed"].c_str());
+    CHECK(kv["remember.vehicle_spawner.Placement"] == "1|On the Road", "spawn_placement=1 -> remember.vehicle_spawner.Placement by text (%s)", kv["remember.vehicle_spawner.Placement"].c_str());
+    CHECK(kv["remember.vehicle_spawner.Spawn Inside"] == "0", "spawn_inside=0 (default on) -> remember.vehicle_spawner.Spawn Inside=0 (%s)", kv["remember.vehicle_spawner.Spawn Inside"].c_str());
+    CHECK(kv["remember.gun_modes.Explosion Sound"] == "0", "weapon_explosion_sound=0 (default on) -> remember.gun_modes.Explosion Sound=0 (%s)", kv["remember.gun_modes.Explosion Sound"].c_str());
+    CHECK(kv["remember_options"] == "0" && !remember::enabled(), "remember_mods=0 -> remember_options=0, off");
+    CHECK(!kv.count("player_god") && !kv.count("player_run_speed") && !kv.count("spawn_placement") && !kv.count("weapon_explosion_sound") && !kv.count("remember_mods"),
+          "old prefs keys deleted from settings.ini");
+    { FILE* f = fopen((g_root + "mods/Kerosene/remembered.txt").c_str(), "r"); char buf[4096] = {0};
+      if (f) { size_t n = fread(buf, 1, sizeof buf - 1, f); buf[n] = 0; fclose(f); }
+      CHECK(strstr(buf, "|God Mode|1"), "God Mode (left on) seeded on the Remembered list: %s", buf);
+      CHECK(!strstr(buf, "|Spawn Inside|"), "Spawn Inside (left off) not seeded on the list"); }
     printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }
@@ -3180,6 +3203,7 @@ int main() {
     if (getenv("KEROSENE_SIM_TP")) return tpRun();
     if (getenv("KEROSENE_SIM_PAD")) return padRun();
     if (const char* r = getenv("KEROSENE_SIM_REMEMBER")) return rememberRun(atoi(r));
+    if (getenv("KEROSENE_SIM_MIGRATE")) return migrateRun();
     if (getenv("KEROSENE_SIM_HEAT")) return heatRun();
     if (getenv("KEROSENE_SIM_HEALTH")) return healthRun();
     if (getenv("KEROSENE_SIM_JUMP")) return jumpRun();

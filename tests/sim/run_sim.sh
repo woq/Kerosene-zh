@@ -43,6 +43,10 @@ rm -rf run_remember && mkdir -p run_remember/mods/Kerosene && cp -r ../../data/*
 KEROSENE_SIM_ROOT="$PWD/run_remember/" KEROSENE_SIM_REMEMBER=1 ./sim
 KEROSENE_SIM_ROOT="$PWD/run_remember/" KEROSENE_SIM_REMEMBER=2 ./sim
 KEROSENE_SIM_ROOT="$PWD/run_remember/" KEROSENE_SIM_REMEMBER=3 ./sim
+# Kerosene-zh (edit-2): old player_*/weapon_*/spawn_* prefs migrate to Remember Options keys once.
+rm -rf run_migrate && mkdir -p run_migrate/mods/Kerosene && cp -r ../../data/* run_migrate/mods/Kerosene/
+KEROSENE_SIM_ROOT="$PWD/run_migrate/" KEROSENE_SIM_MIGRATE=1 ./sim
+rm -rf run_migrate
 # No Vehicle Ejection (0.12.1, #161): switched on on a bike, a restart, then off while mounted.
 rm -rf run_ejection && mkdir -p run_ejection/mods/Kerosene && cp -r ../../data/* run_ejection/mods/Kerosene/
 KEROSENE_SIM_ROOT="$PWD/run_ejection/" KEROSENE_SIM_EJECTION=1 ./sim
