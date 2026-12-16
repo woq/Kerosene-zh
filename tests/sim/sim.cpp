@@ -3270,20 +3270,28 @@ int main() {
             CHECK(selectRow(label), "found %s", label);
             tap(VK_RETURN); frames(3);
         };
-        CHECK(open("Player"), "opened Player for the remembered check");
+        CHECK(open("Player") && open("Health & Abilities"), "opened Player > Health & Abilities for the remembered check");
         CHECK(selectRow("God Mode"), "found God Mode");
         tap(VK_RETURN); frames(3);
         CHECK(rememberedHas("|God Mode|1"), "God Mode on: recorded in remembered.txt, marked on");
         tap(VK_RETURN); frames(3);
         CHECK(rememberedHas("|God Mode|0"), "God Mode off again: still listed in remembered.txt, marked off (stays off next start)");
-        // Fifteen more distinct switches on (Player page first): with God Mode and the seeded entries
+        // Eighteen more distinct switches on (Never Wanted first): with God Mode and the seeded entries
         // past the cap of 15, the least recently used (God Mode, flipped off first) disappears.
-        const char* playerSwitches[] = {"Never Wanted", "Unlimited Stamina", "Unlimited Focus", "No Ragdoll", "Invisible",
-                                        "Police Ignore You", "Everyone Ignores You", "Freeze Player"};
+        tap(VK_BACK); frames(3);
+        CHECK(open("Wanted Level"), "opened Player > Wanted Level");
+        flip("Never Wanted");
+        tap(VK_BACK); frames(3);
+        CHECK(open("Health & Abilities"), "back in Health & Abilities");
+        const char* playerSwitches[] = {"Unlimited Stamina", "Unlimited Focus", "No Ragdoll", "Invisible",
+                                        "Police Ignore You", "Everyone Ignores You"};
         for (const char* label : playerSwitches) flip(label);
         tap(VK_BACK); frames(3);
-        CHECK(open("Weapons"), "opened Weapons for the remembered cap check");
-        CHECK(open("Ammo"), "opened Ammo");
+        CHECK(open("Movement"), "opened Player > Movement");
+        flip("Freeze Player");
+        tap(VK_BACK); frames(3);
+        tap(VK_BACK); frames(3);
+        CHECK(open("Weapons") && open("Ammo"), "opened Weapons > Ammo for the remembered cap check");
         flip("Infinite Ammo");
         flip("No Reload");
         tap(VK_BACK); frames(3);
@@ -3293,9 +3301,11 @@ int main() {
         flip("One-Hit Kills");
         tap(VK_BACK); frames(3);
         tap(VK_BACK); frames(3);
-        CHECK(open("Vehicle Options"), "opened Vehicle Options");
-        flip("Auto Repair");
+        CHECK(open("Vehicle") && open("Fuel & Keys"), "opened Vehicle > Fuel & Keys");
         flip("Infinite Fuel");
+        tap(VK_BACK); frames(3);
+        CHECK(open("Protection & Repair"), "opened Vehicle > Protection & Repair");
+        flip("Auto Repair");
         flip("Indestructible");
         CHECK(!rememberedHas("|God Mode"), "cap 15: least recently used switch (God Mode) disappeared from remembered.txt");
         CHECK(rememberedHas("|Indestructible|1"), "most recently used switch kept in remembered.txt, marked on");
@@ -3304,7 +3314,8 @@ int main() {
         // One more distinct switch on (God Mode again, evicted above): it becomes the most recent, and
         // past the cap the least recently used here (Never Wanted, flipped on first above) disappears.
         tap(VK_BACK); frames(3);
-        CHECK(open("Player"), "opened Player for the remembered reorder check");
+        tap(VK_BACK); frames(3);
+        CHECK(open("Player") && open("Health & Abilities"), "opened Player for the remembered reorder check");
         flip("God Mode");
         CHECK(rememberedHas("|God Mode|1"), "God Mode on again: recorded in remembered.txt again, marked on");
         CHECK(rememberedFirst().find("|God Mode|1") != std::string::npos, "most recently used first: God Mode heads remembered.txt (%s)", rememberedFirst().c_str());
@@ -3314,14 +3325,16 @@ int main() {
         CHECK(rememberedHas("|God Mode|0"), "God Mode off again: still listed in remembered.txt, marked off");
         CHECK(rememberedFirst().find("|God Mode|0") != std::string::npos, "most recently used first even off: God Mode heads remembered.txt (%s)", rememberedFirst().c_str());
         tap(VK_BACK); frames(3);
-        CHECK(open("Vehicle Options"), "back in Vehicle Options to switch off");
-        // Switch them all back off for the checks that follow (off keeps the entries, marked off; later checks read state).
+        tap(VK_BACK); frames(3);
+        CHECK(open("Vehicle") && open("Protection & Repair"), "back in Vehicle to switch off");
         flip("Indestructible");
-        flip("Infinite Fuel");
         flip("Auto Repair");
         tap(VK_BACK); frames(3);
-        CHECK(open("Weapons"), "back in Weapons to switch off");
-        CHECK(open("Bullets & Gun Modes"), "back in Bullets & Gun Modes");
+        CHECK(open("Fuel & Keys"), "back in Fuel & Keys to switch off");
+        flip("Infinite Fuel");
+        tap(VK_BACK); frames(3);
+        tap(VK_BACK); frames(3);
+        CHECK(open("Weapons") && open("Bullets & Gun Modes"), "back in Bullets & Gun Modes to switch off");
         flip("One-Hit Kills");
         flip("Explosion Sound");
         tap(VK_BACK); frames(3);
@@ -3330,8 +3343,15 @@ int main() {
         flip("Infinite Ammo");
         tap(VK_BACK); frames(3);
         tap(VK_BACK); frames(3);
-        CHECK(open("Player"), "back in Player to switch off");
+        CHECK(open("Player") && open("Health & Abilities"), "back in Health & Abilities to switch off");
         for (const char* label : playerSwitches) flip(label);
+        tap(VK_BACK); frames(3);
+        CHECK(open("Wanted Level"), "back in Wanted Level to switch off");
+        flip("Never Wanted");
+        tap(VK_BACK); frames(3);
+        CHECK(open("Movement"), "back in Movement to switch off");
+        flip("Freeze Player");
+        tap(VK_BACK); frames(3);
         tap(VK_BACK); frames(3);
     }
 
