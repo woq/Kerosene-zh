@@ -983,7 +983,7 @@ void loadPrefs() {
     ini.load(util::dataDir() + L"settings.ini");
     S.god = ini.geti("player_god", S.god) != 0;
     S.invisible = ini.geti("player_invisible", S.invisible) != 0;
-    S.freeze = ini.geti("player_freeze", S.freeze) != 0;
+    // Freeze Player is noSave: never restored at a start (a stale player_freeze key is left unread).
     S.policeIgnore = ini.geti("player_police_ignore", S.policeIgnore) != 0;
     S.everyoneIgnore = ini.geti("player_everyone_ignore", S.everyoneIgnore) != 0;
     S.neverWanted = ini.geti("player_never_wanted", S.neverWanted) != 0;
@@ -998,7 +998,6 @@ void savePrefs() {
     ini.load(util::dataDir() + L"settings.ini");
     ini.seti("player_god", S.god);
     ini.seti("player_invisible", S.invisible);
-    ini.seti("player_freeze", S.freeze);
     ini.seti("player_police_ignore", S.policeIgnore);
     ini.seti("player_everyone_ignore", S.everyoneIgnore);
     ini.seti("player_never_wanted", S.neverWanted);

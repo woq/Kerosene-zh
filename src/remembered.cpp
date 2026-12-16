@@ -73,7 +73,9 @@ int findMenu(int id, const std::string& title) {
 // switch on such a page (Vehicle Spawner) can be found at load instead of being dropped as missing.
 void populate(int menu) {
     Menu& m = get(menu);
-    if (m.items.empty() && m.rebuild) m.rebuild(m);
+    // Not m.rebuild(m) directly: rebuildMenu also notes the new rows' defaults (remember::pageBuilt), without
+    // which Remember Options later takes the page's starting values for changes and writes them at boot.
+    if (m.items.empty() && m.rebuild) rebuildMenu(menu);
 }
 
 Item* findItem(int menu, const std::string& key) {
@@ -87,7 +89,8 @@ Item* findItem(int menu, const std::string& key) {
 bool usable(int menu, const std::string& key) {
     if (excludedMenu(get(menu).title) || excludedKey(key)) return false;
     const Item* it = findItem(menu, key);
-    return it && it->badge != Badge::NA;
+    // A row marked noSave (Freeze Player, the Sandbox toggles...) never comes back by itself at a start.
+    return it && it->badge != Badge::NA && it->remember;
 }
 
 // The list is most recently used first (front = last switch flipped here), on and off entries together,
@@ -132,7 +135,7 @@ void seed() {
         // Copy the keys first: nothing here rebuilds a page, but keep the iteration simple and safe.
         std::vector<std::string> on;
         for (const Item& row : get(id).items)
-            if (row.type == Type::Toggle && row.b && *row.b && row.badge != Badge::NA && !excludedKey(row.key))
+            if (row.type == Type::Toggle && row.b && *row.b && row.badge != Badge::NA && row.remember && !excludedKey(row.key))
                 on.push_back(row.key);
         for (const std::string& k : on) noteEntry(id, k, true);
     }
@@ -190,6 +193,8 @@ void load() {
 void noteToggle(int menu, const std::string& key, bool on) {
     if (menu < 0 || menu >= menuCount() || menu == g_menu || key.empty()) return;
     if (excludedMenu(get(menu).title) || excludedKey(key)) return;
+    const Item* it = findItem(menu, key);
+    if (!it || !it->remember) return;  // noSave rows (Freeze Player...) are never recorded, so never restored
     if (g_restoring) return;  // the launch restore flipping a switch on is not a use: the order stays as loaded
     if (noteEntry(menu, key, on)) save();  // on or off: listed most recently used first, state recorded
 }
