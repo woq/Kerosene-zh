@@ -8,6 +8,33 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
 builds on that base (`edit-1` first); when the fork moves to a new upstream release, N starts again at 1. Older
 fork builds used the separate `9.x.x-zh` scheme (entries below).
 
+## 0.12.1-alpha-edit-2 (2026-12-16) — Kerosene-zh
+
+**One restore system again: Remember Options does the coming back, the fork's own prefs store is gone.**
+This is a compatibility refactor, not a feature change: edit-1 ran three restore systems at once (the fork's
+`player_*`/`weapon_*`/`spawn_*` prefs, its `remembered.txt` launch flips, and upstream Remember Options),
+which is why every upstream menu restructure collided with the fork's persistence code in Player, Weapons,
+Vehicle and Settings, and why `noSave` rows such as Freeze Player could come back at launch through a side
+door (fixed in the same pass as the edit-1 aftermath).
+
+Changed
+- **Remember Options is the only thing that brings options back.** The fork's `player_*`, `weapon_*`,
+  `spawn_*` and `vehicle_*` settings.ini prefs, its load-time prefs application and its first-frame launch
+  flips are removed, along with the **Remember Mod Toggles** switch (its separate on/off state made the
+  stores disagree). Options now come back the upstream way, once the player is in control, and `noSave`
+  rows stay off. The Remembered page is unchanged as a page: it still lists switches flipped here (most
+  recently used first, capped at 15, on and off together) and Clear List still switches them off and
+  forgets the list.
+- **Old prefs migrate once, automatically.** On the first start, the removed prefs keys are turned into the
+  equivalent `remember.*` keys (only where upstream has none yet), `remember_mods=0` becomes
+  `remember_options=0`, the old keys are deleted from settings.ini, and switches left on join the
+  Remembered list. Nothing to do by hand; a switch turned off afterwards stays off.
+- **Fork diff shrinks back toward upstream.** Player, Weapons, Vehicle and Settings lose their fork
+  persistence code (back to upstream's rows and change handlers), so the next upstream sync should touch
+  the fork's own files (Frequently Used, Remembered list, waypoint key, Chinese default) instead of
+  re-fighting the same menus. The simulator's Remember Options sessions are upstream's original checks
+  again, unadapted.
+
 ## 0.12.1-alpha-edit-1 (2026-12-16) — Kerosene-zh
 
 **First fork build on upstream 0.12.1-alpha, named `<upstream version>-edit-N`.** Release names are now

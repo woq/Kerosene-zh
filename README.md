@@ -1,4 +1,4 @@
-# Kerosene-zh (fork) · v0.12.1-alpha-edit-1
+# Kerosene-zh (fork) · v0.12.1-alpha-edit-2
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/eb4a60bf-39e7-4843-a749-6da4acd803c0" alt="Kerosene.gg" width="55%">
@@ -13,7 +13,7 @@
   <a href="https://www.youtube.com/watch?v=_8GTZNQ_laI"><b>▶ Watch the Kerosene 0.9.0 showcase</b></a>
 </p>
 
-A community fork of **[ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene)** focused on **Simplified Chinese**, a **Frequently Used** page, a **Remembered** page for the switches you turn on, and **Remember Mod Toggles**. Upstream remains the official project at [kerosene.gg](https://kerosene.gg).
+A community fork of **[ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene)** focused on **Simplified Chinese**, a **Frequently Used** page and a **Remembered** page for the switches you turn on. Upstream remains the official project at [kerosene.gg](https://kerosene.gg).
 
 Releases here are named `0.12.1-alpha-edit-N`: the base is the upstream release `0.12.1-alpha`, and `N` counts fork builds on that base (`edit-1` is the first). The git tag is `v0.12.1-alpha-edit-N`. When the fork moves to a new upstream release, the base changes and `N` starts again at 1. This keeps the fork aligned with the upstream version at a glance.
 
@@ -33,12 +33,12 @@ built on the **ViceHook** SDK. Offline only.
 |---|---|---|
 | **默认简体中文** | 全新安装（`settings.ini` 无 `language`）默认 `zh-CN`；Menu Settings > Language 可切回 English (US) | `src/settings.cpp`、`src/i18n.cpp`、`src/core.h`（`Settings.language`） |
 | **常用 / Frequently Used** | 主菜单第一页；只记十个最常用的一次性动作（治疗、立即维修等；开关、多步流程、Set/Add/Give/Apply 类不记），点按直接执行，**Clear List** 两次确认清空 | `src/frequent.cpp`、`Kerosene\frequent.txt`；接入点 `src/ui.cpp`、`src/main.cpp` |
-| **记忆 / Remembered ＋ 记忆功能开关** | 主菜单第二页（常用下面）：列出记住的开关（开和关的都显示，关的标为关闭），选中翻转；关掉仍保留在列表里并标记为关闭，下次启动只恢复开着的、关着的保持关闭，再打开下次启动也恢复，**Clear List** 一次全部关闭并清空。列表按最近用过的排最前（开和关同一列表），总上限 15 条，超过就淘汰最久没用过的条目。打开过的开关记入 `Kerosene\remembered.txt`，开启「记忆功能开关」（默认开）后下次启动自动恢复（等玩家实体出现后才应用）；Player/Weapons/Vehicle 的开关状态另存 `settings.ini`（`player_*`、`weapons_*`、`spawn_*`、`vehicle_*`），关掉时 prefs 也存为关闭，两套一致；旧 prefs 首次自动迁入列表；旧版 `remembered.txt`（最久的在前、没有开/关标记）首次启动自动改排为最近用过的在前，并按 prefs 给 prefs 页条目标注开/关（其他页默认标开），标关的只保留显示不恢复；「关闭全部效果」和 Unload 同时清空记忆。**不记忆**：Noclip、Detached Freecam、Ghost Observer、First Person、菜单设置页的开关 | `src/remembered.cpp`、`Kerosene\remembered.txt`；钩子在 `src/ui.cpp` 的 `adjust()`；`src/settings.cpp`、`player.cpp`、`weapons.cpp`、`vehicles.cpp` 的 prefs 存取 |
+| **记忆 / Remembered 页** | 主菜单第二页（常用下面）：列出翻过的开关（开和关的都显示，关的标为关闭），选中翻转；关掉仍保留在列表里并标记为关闭。列表按最近翻过的排最前（开和关同一列表），总上限 15 条，超过就淘汰最久没翻过的条目。每翻一次开关都记入 `Kerosene\remembered.txt`；下次启动恢复开着的开关只走上游的「记住选项 / Remember Options」（玩家可操控后应用，`noSave` 行如 Freeze Player 不恢复），本页只管列表本身。**Clear List** 一次全部关掉并清空列表（回到默认值后 Remember Options 会自动忘掉对应值）；「关闭全部效果」和 Unload 同样清空列表。旧版 `remembered.txt`（最久的在前、没有开/关标记）首次启动自动改排为最近用过的在前并补标记。edit-2 起删除 fork 旧 prefs（`player_*`/`weapon_*`/`spawn_*`/`vehicle_*`）与「记忆功能开关」：旧键首次启动自动迁成 `remember.*` 并从 `settings.ini` 删除（`remember_mods=0` → `remember_options=0`），见 CHANGELOG。**不记忆**：Noclip、Detached Freecam、Ghost Observer、First Person、`noSave` 行、菜单设置页的开关 | `src/remembered.cpp`、`Kerosene\remembered.txt`；钩子在 `src/ui.cpp` 的 `adjust()`；一次性迁移在 `src/remembered.cpp` 的 `migrate()` |
 | **传送到导航点快捷键** | 功能未删：「Teleport & Bookmarks → Teleport to Waypoint」菜单项及 `bookmarks::waypoint()` 还在；fork 新增全局快捷键 `waypoint_key`（主循环直达）。键位：全层默认 **Num .**（小键盘 Enter 左边的 `.` 键，9.10.3-zh 起；各层都没占用、菜单导航也不用它，此前 VIctory/darner 默认 F4、larp 系默认 Home/End/F9）。旧存档带 `waypoint_key=F4` 的在 larp 系自动迁回「auto」(Num .) 并通知。想改回 F4 或其他键：Menu Settings > Hotkeys 把「Teleport to Waypoint」设为想要的键（冲突时原自动键自动挪位并提示），或直接改 `settings.ini` 的 `waypoint_key`。`Num .` 也可作为任意快捷键在 Hotkeys 页选取（写入 `waypoint_key=Num .` 等）；无小键盘的键盘请在 Hotkeys 里绑一次常用键 | `src/bookmarks.cpp`、`src/main.cpp`、`src/ui.cpp`（热键表）、`src/settings.cpp`（迁移/保存） |
-| **独立版本号 0.12.1-alpha-edit-N** | `0.12.1-alpha-edit-1` = 上游基线 0.12.1-alpha + 本 fork 在该基线上的第 1 次构建；N 在同一基线上累加，换上游基线时归 1，tag 为 `v0.12.1-alpha-edit-N`。旧 zh 版 0.10.1~0.10.4-alpha、9.10.2~9.10.5-zh 见 CHANGELOG | `src/version.h`、`CHANGELOG.md` |
+| **独立版本号 0.12.1-alpha-edit-N** | `0.12.1-alpha-edit-2` = 上游基线 0.12.1-alpha + 本 fork 在该基线上的第 2 次构建；N 在同一基线上累加，换上游基线时归 1，tag 为 `v0.12.1-alpha-edit-N`。旧 zh 版 0.10.1~0.10.4-alpha、9.10.2~9.10.5-zh 见 CHANGELOG | `src/version.h`、`CHANGELOG.md` |
 | **GitHub Actions 发布** | 从上游 0.12.1-alpha 包拉取 ViceHook/loader，跑 `release.bat` 打两个安装包＋`SHA256SUMS`（`update.bat` 需要），tag `v*` 或手动 publish 触发 Release；`build.bat`/`release.bat` 在 CI 下不暂停 | `.github/workflows/build.yml` |
 | **测试适配** | sim 默认场景预置 `language=en-US`（否则 fork 的默认中文会让英文标签导航全失效）；新增导航点键位与记忆记录断言，各层键位检查都在 sim 里 | `tests/sim/sim.cpp` |
-| **文档与翻译补充** | 本清单、CHANGELOG 的 9.10.2-zh 条目、`docs/FEATURES.md`/`docs/DEVELOPING.md` 中的 `frequent.txt`/`remembered.txt` 说明、本地化新增字符串（记忆页、记忆功能开关等）的 en-US/zh-CN 条目 | `README.md`、`CHANGELOG.md`、`docs/`、`data/locales/*.ini` |
+| **文档与翻译补充** | 本清单、CHANGELOG 的 9.10.2-zh 条目、`docs/FEATURES.md`/`docs/DEVELOPING.md` 中的 `frequent.txt`/`remembered.txt` 说明、本地化新增字符串（记忆页等）的 en-US/zh-CN 条目 | `README.md`、`CHANGELOG.md`、`docs/`、`data/locales/*.ini` |
 
 > 每次发布前请同步更新本表：新增 fork 修改就加一行，移除的功能就删一行，保证清单与代码一致。
 
@@ -238,9 +238,9 @@ INSTALL.txt has the rest.
 - **Remembered:** right under Frequently Used; the switches you have turned on or off (select one to flip it),
   most recently used first, on and off together, capped at 15 total (past the cap the least recently used
   disappears). Switching one off keeps it listed, marked off, so it stays off on the next launch; only the
-  ones left on come back. Recorded in `Kerosene\remembered.txt`; with **Remember Mod Toggles** (Menu
-  Settings, on by default) they come back on the next launch, as do the Player / Weapons / Vehicle switches
-  kept in `settings.ini`; **Clear List** switches them all off and forgets them at once. Noclip, freecam,
+  ones left on come back. Recorded in `Kerosene\remembered.txt`; with **Remember Options** on they come
+  back on the next launch (the page is only the list; restoring is upstream's); **Clear List** switches
+  them all off and forgets them at once. Noclip, freecam,
   first person and Menu Settings switches aren't remembered
 
 Every feature, with its status, is in [docs/FEATURES.md](docs/FEATURES.md).
