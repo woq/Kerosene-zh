@@ -81,6 +81,7 @@ void load() {
 
 void note(int menu, const Item& it, bool dialog) {
     if (dialog || menu < 0 || menu >= menuCount() || menu == g_menu || menu == remembered::menuId()) return;
+    if (get(menu).copies) return;  // Favorites / Search All (0.13.0): ui.cpp resolves a copy to its original page first
     if (it.key.empty() || it.badge == Badge::NA) return;
     if (it.type != Type::Action) return;  // toggles: the Remembered page, never this page
     // "..." opens a text box; "Set/Add/Give/Apply ..." uses a value picked on the page (e.g. Set Cash).
@@ -104,6 +105,7 @@ void note(int menu, const Item& it, bool dialog) {
 
 int buildMenu() {
     g_menu = create("Frequently Used");
+    get(g_menu).noSearch = true;  // 0.13.0 Search All: its rows are copies of other pages' actions (as About is excluded)
     get(g_menu).rebuild = [](Menu& m) {
         if (g_list.empty())
             m.info("Nothing remembered yet",

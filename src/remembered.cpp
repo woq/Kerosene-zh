@@ -35,7 +35,10 @@ std::string clean(std::string s) {
 }
 
 bool excludedMenu(const std::string& title) {
-    return title == "Menu Settings" || title == "Addon Settings" || title == "Remembered" || title == "Frequently Used";
+    // Favorites / Search All (0.13.0) hold copies of other pages' rows: a flip there is recorded under the
+    // original page (ui.cpp resolves Item::ref), never under the copies page itself.
+    return title == "Menu Settings" || title == "Addon Settings" || title == "Remembered" || title == "Frequently Used" ||
+           title == "Favorites" || title == "Search All";
 }
 
 bool excludedKey(const std::string& key) {
@@ -277,6 +280,7 @@ void migrate() { migratePrefs(); }  // before remember::load() in uiMain: seed R
 
 int buildMenu() {
     g_menu = create("Remembered");
+    get(g_menu).noSearch = true;  // 0.13.0 Search All: its rows flip switches on other pages (copies, like Favorites)
     get(g_menu).rebuild = [](Menu& m) {
         struct Row {
             int menu;
