@@ -132,8 +132,8 @@ void buildMenus() {
     ui::get(home).rebuild = [=](ui::Menu& m) {
         // Kerosene-zh first: Frequently Used and Remembered, then upstream's 0.13.0 Search All and Favorites
         // (Favorites is a manual shortlist of anything; Frequently Used counts one-shot actions automatically).
-        m.link("Frequently Used", frequentM, "Your ten most-used one-shot actions, ready in one click.")
-            .link("Remembered", rememberedM, "The switches you turn on or off, most recently used first (up to 30). Select one to flip it: left on, it comes back next start; left off, it stays listed here and stays off (with Remember Options on).")
+        m.link("Frequently Used", frequentM, "Your twenty-five most-used one-shot actions, ready in one click.")
+            .link("Remembered", rememberedM, "The switches you turn on or off, most recently used first (up to 25). Select one to flip it: left on, it comes back next start; left off, it stays listed here and stays off (with Remember Options on).")
             .link("Search All", searchM, "Find anything as you type: every option and page, plus vehicles, peds, "
                "animations and places. Use a result there or press Right to go to it. / opens it anywhere.",
                [] { search::beginTyping(); })

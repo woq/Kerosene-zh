@@ -23,6 +23,8 @@ Changed
   vehicles, peds, weapons, items, places and animations) on `=`; Frequently Used stays separate and automatic
   (the most-used one-shot actions, counted), so the two no longer collide: running or flipping a row on Favorites
   or in Search All counts under that row's own page, never under the copies page.
+- **Frequently Used and Remembered now cap at 25 each.** Frequently Used grows from ten commands to twenty-five;
+  Remembered settles at the same twenty-five (from thirty in 0.12.1-alpha-edit-2).
 - **Fork pages are not indexed by Search All.** Frequently Used and Remembered are marked `noSearch`, so a search
   finds each command once, on its own page (their Main Menu links are still found).
 - **Teleport to Waypoint is Num . on the new layers too.** The fork's automatic waypoint key now covers every

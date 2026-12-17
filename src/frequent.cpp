@@ -1,5 +1,5 @@
 // Kerosene - frequently used commands: the "Frequently Used" (常用) page, first on the main menu.
-// Counts one-shot menu actions only (Heal, Instant Repair...), keeps the ten most used in
+// Counts one-shot menu actions only (Heal, Instant Repair...), keeps the twenty-five most used in
 // Kerosene\frequent.txt and runs them from this page. Switches (God Mode, Auto Repair...) are NOT
 // listed here: Remember Options restores their on/off state. Multi-step rows
 // (text box, another page, or a value such as Set Cash) are left out too.
@@ -11,7 +11,7 @@
 namespace ui {
 namespace frequent {
 namespace {
-constexpr int kMax = 10;
+constexpr int kMax = 25;  // unified with Remembered at 25 (0.13.1-alpha-edit-1; was 10)
 struct Entry {
     int menu = -1;
     std::string title;  // source menu title: finds the page again if menu ids ever change
@@ -36,7 +36,7 @@ void sortAndTrim() {
 
 void save() {
     std::string out = "# Kerosene frequently used commands: menu-id|uses|menu title|English row label.\n"
-                      "# Ten most-used single commands. Remove a line to forget it; edit a count to reorder.\n";
+                      "# Twenty-five most-used single commands. Remove a line to forget it; edit a count to reorder.\n";
     for (const Entry& e : g_list)
         out += util::fmt("%d|%d|%s|%s\n", e.menu, e.count, e.title.c_str(), e.key.c_str());
     if (!util::writeFile(path(), out)) util::notify("Couldn't save frequent.txt");
@@ -109,7 +109,7 @@ int buildMenu() {
     get(g_menu).rebuild = [](Menu& m) {
         if (g_list.empty())
             m.info("Nothing remembered yet",
-                   "Use one-shot menu actions (Heal, Instant Repair...). Your ten most-used collect here. "
+                   "Use one-shot menu actions (Heal, Instant Repair...). Your twenty-five most-used collect here. "
                    "Switches like God Mode live on the Remembered page below, not on this page.");
         else {
             for (size_t i = 0; i < g_list.size(); ++i) {

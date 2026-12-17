@@ -13,8 +13,8 @@
 namespace ui {
 namespace remembered {
 namespace {
-constexpr size_t kMax = 30;  // total cap, most recently turned on kept (the back is dropped past it); was 15
-                             // on the 0.10.2 base, before most of these switches existed
+constexpr size_t kMax = 25;  // total cap, most recently used kept (the back is dropped past it); was 30 in
+                             // 0.12.1-alpha-edit-2, 15 on the 0.10.2 base (unified with Frequently Used at 25)
 struct Entry {
     int menu = -1;
     std::string title;  // source menu title: finds the page again if menu ids ever change
@@ -52,7 +52,7 @@ bool excludedKey(const std::string& key) {
 
 void save() {
     std::string out = "# Kerosene-zh remembered switches: menu-id|menu title|English row label|on or off (1 or 0).\n"
-                      "# Switches turned on or off here (up to 30, most recently used first); with Remember Options on,\n"
+                      "# Switches turned on or off here (up to 25, most recently used first); with Remember Options on,\n"
                       "# only the ones marked on (1) come back next start. Remove a line to forget that switch.\n";
     for (const Entry& e : g_list)
         out += util::fmt("%d|%s|%s|%d\n", e.menu, e.title.c_str(), e.key.c_str(), e.on ? 1 : 0);
@@ -298,7 +298,7 @@ int buildMenu() {
             rows.push_back({e.menu, e.key});
         }
         if (rows.empty())
-            m.info("No remembered switches yet", "Switches you turn on or off collect here (up to 30, most recently used first), on or off. With Remember Options on, "
+            m.info("No remembered switches yet", "Switches you turn on or off collect here (up to 25, most recently used first), on or off. With Remember Options on, "
                                                   "the ones left on come back on the next start; the ones left off stay listed here and stay off. Noclip, freecam, first person and Menu Settings switches aren't remembered.");
         else {
             for (const Row& r : rows) {

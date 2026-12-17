@@ -534,7 +534,7 @@ extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;
 
-// Frequently used commands (src/frequent.cpp): the ten one-shot actions used most, on the first page (not toggles).
+// Frequently used commands (src/frequent.cpp): the twenty-five one-shot actions used most, on the first page (not toggles).
 namespace frequent {
 int buildMenu();                                  // create the page, return its id
 void load();                                      // read frequent.txt after all menus exist
@@ -542,7 +542,7 @@ void note(int menu, const Item& it, bool dialog); // count a use; dialog: its fn
 }  // namespace frequent
 
 // Remembered switches (src/remembered.cpp): switches the user turned on or off, on the page under Frequently
-// Used. Every toggle flip is recorded in Kerosene\remembered.txt with its on/off state (capped at 30, most
+// Used. Every toggle flip is recorded in Kerosene\remembered.txt with its on/off state (capped at 25, most
 // recently used first, least recently used dropped past the cap). Coming back on at the next start is
 // Remember Options' job; this file is only the page's list. Turning one off keeps it listed, marked off.
 namespace remembered {

@@ -3256,7 +3256,8 @@ static int quickRun(int phase) {
         back(); back();
         CHECK(ui::testCurrentTitle() == "Main Menu", "home");
         const std::vector<std::string> home = labels();
-        CHECK(home.size() > 2 && home[0] == "Search All" && home[1] == "Favorites", "home: Search All and Favorites at the top");
+        // Kerosene-zh: Frequently Used and Remembered sit above them (upstream: Search All, Favorites first)
+        CHECK(home.size() > 3 && home[0] == "Frequently Used" && home[1] == "Remembered" && home[2] == "Search All" && home[3] == "Favorites", "home: the fork pages first, then Search All and Favorites at the top");
         tap(VK_OEM_2); frames(3);
         CHECK(ui::testCurrentTitle() == "Search All" && ui::textInputLiveActive(), "/ opens Search All, typing");
         bool indexed = false; for (auto& l : g_logs) if (l.find("search: ") != std::string::npos && l.find("indexed in") != std::string::npos) { indexed = true; printf("    %s\n", l.c_str()); }
@@ -4589,13 +4590,13 @@ int main() {
     if (getenv("KEROSENE_SIM_VPIC")) return vpicRun();
     // fake game content
     FILE* vf = fopen("/tmp/veh_names.txt", "r"); char buf[256];
-    while (fgets(buf, sizeof buf, vf)) { std::string s(buf); while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) s.pop_back(); g_vehKeys.insert(mkey(s)); }
-    fclose(vf);
+    while (vf && fgets(buf, sizeof buf, vf)) { std::string s(buf); while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) s.pop_back(); g_vehKeys.insert(mkey(s)); }
+    if (vf) fclose(vf);  // Kerosene-zh: a missing list (fresh machine) is empty, not a crash
     g_boats.insert(mkey("dinghy")); g_boats.insert(mkey("speeder700gt")); g_boats.insert(mkey("contender"));
     const char* kits = getenv("KEROSENE_SIM_KITS");  // a private copy of the ped name list (default /tmp/kits.txt)
     FILE* kf = fopen(kits && *kits ? kits : "/tmp/kits.txt", "r");
-    while (fgets(buf, sizeof buf, kf)) { std::string s(buf); while (!s.empty() && (s.back() == '\n')) s.pop_back(); uint64_t k = mkey(s); if (k % 3 != 0) g_pedOk.insert(k); }  // ~2/3 accepted
-    fclose(kf);
+    while (kf && fgets(buf, sizeof buf, kf)) { std::string s(buf); while (!s.empty() && (s.back() == '\n')) s.pop_back(); uint64_t k = mkey(s); if (k % 3 != 0) g_pedOk.insert(k); }  // ~2/3 accepted
+    if (kf) fclose(kf);
     // the animals (0.10.0): real models, all accepted here. From the repo's peds.txt, not the copy under test, so an old
     // peds.txt in the mods folder can't make the fake game reject them.
     if (FILE* pf = fopen("../../data/peds.txt", "r")) {
@@ -4644,7 +4645,7 @@ int main() {
 
     // Kerosene-zh: flipping a switch records it in remembered.txt with its state, most recently used
     // first; turning it back off keeps it listed, marked off, so it stays off next start. On and off
-    // share the cap of 15: past it the least recently used entry disappears.
+    // share the cap of 25: past it the least recently used entry disappears.
     printf("== remembered switches (Kerosene-zh)\n");
     {
         auto rememberedHas = [](const char* needle) {
@@ -4684,9 +4685,9 @@ int main() {
         tap(VK_RETURN); frames(3);
         CHECK(rememberedHas("|God Mode|0"), "God Mode off again: still listed in remembered.txt, marked off (stays off next start)");
         // Thirty more distinct recorded switches (Never Wanted and Police Ignore You first; Freeze Player is
-        // flipped on Movement below but is noSave, so it is not recorded): with God Mode past the cap of 30,
-        // the least recently used (God Mode, flipped off first) disappears. The cap is 30 since edit-2 (was
-        // 15 on the 0.10.2 base, before most of these switches existed).
+        // flipped on Movement below but is noSave, so it is not recorded): 31 distinct in all, so past the cap
+        // of 25 the six least recently used (God Mode first) disappear. The cap is 25 since 0.13.1-alpha-edit-1
+        // (30 in edit-2, 15 on the 0.10.2 base).
         CHECK(open("Wanted Level"), "opened Player > Wanted Level");
         flip("Never Wanted");
         flip("Police Ignore You");
@@ -4736,20 +4737,21 @@ int main() {
         CHECK(open("Protection & Repair"), "opened Vehicle > Protection & Repair");
         flip("Auto Repair");
         flip("Indestructible");
-        CHECK(!rememberedHas("|God Mode"), "cap 30: least recently used switch (God Mode) disappeared from remembered.txt");
+        CHECK(!rememberedHas("|God Mode"), "cap 25: least recently used switch (God Mode) disappeared from remembered.txt");
+        CHECK(rememberedHas("|Unlimited Focus|1"), "cap 25: the oldest surviving switch (Unlimited Focus, seventh flipped) is still listed");
         CHECK(rememberedHas("|Indestructible|1"), "most recently used switch kept in remembered.txt, marked on");
-        CHECK(rememberedCount() == 30, "remembered.txt capped at 30 switches (%d)", rememberedCount());
+        CHECK(rememberedCount() == 25, "remembered.txt capped at 25 switches (%d)", rememberedCount());
         CHECK(rememberedFirst().find("|Indestructible|1") != std::string::npos, "remembered.txt is most recently used first: %s", rememberedFirst().c_str());
         // One more distinct switch on (God Mode again, evicted above): it becomes the most recent, and
-        // past the cap the least recently used here (Never Wanted, flipped on first above) disappears.
+        // past the cap the least recently used survivor (Unlimited Focus) disappears.
         tap(VK_BACK); frames(3);
         tap(VK_BACK); frames(3);
         CHECK(open("Player"), "opened Player for the remembered reorder check");
         flip("God Mode");
         CHECK(rememberedHas("|God Mode|1"), "God Mode on again: recorded in remembered.txt again, marked on");
         CHECK(rememberedFirst().find("|God Mode|1") != std::string::npos, "most recently used first: God Mode heads remembered.txt (%s)", rememberedFirst().c_str());
-        CHECK(!rememberedHas("|Never Wanted"), "cap 30: least recently used switch (Never Wanted) disappeared from remembered.txt");
-        CHECK(rememberedCount() == 30, "remembered.txt still capped at 30 switches (%d)", rememberedCount());
+        CHECK(!rememberedHas("|Unlimited Focus"), "cap 25: least recently used survivor (Unlimited Focus) disappeared from remembered.txt");
+        CHECK(rememberedCount() == 25, "remembered.txt still capped at 25 switches (%d)", rememberedCount());
         flip("God Mode");  // back off: still listed, marked off (and the state later checks read is off)
         CHECK(rememberedHas("|God Mode|0"), "God Mode off again: still listed in remembered.txt, marked off");
         CHECK(rememberedFirst().find("|God Mode|0") != std::string::npos, "most recently used first even off: God Mode heads remembered.txt (%s)", rememberedFirst().c_str());
